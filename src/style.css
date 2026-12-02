@@ -1,9 +1,9 @@
 :root {
   color-scheme: light;
-  --paper: #f7f7f2;
-  --ink: #172e34;
-  --muted: #52696e;
-  --accent: #007d76;
+  --paper: #fff;
+  --ink: #222;
+  --muted: #666;
+  --accent: #333;
   --line: #cdd8d4;
 }
 * { box-sizing: border-box; }
@@ -15,14 +15,14 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .slide-inner { height: 100%; padding: 36px 64px 40px; display: flex; flex-direction: column; }
 .eyebrow { color: var(--accent); font-size: 16px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 20px; }
 .eyebrow span { color: var(--muted); }
-.reveal h2 { color: var(--ink); font-size: 43px; line-height: 1.15; letter-spacing: -.025em; font-weight: 650; margin: 0 0 26px; }
+.reveal h2 { color: var(--ink); font-size: 38px; line-height: 1.15; letter-spacing: -.025em; font-weight: 500; margin: 0 0 26px; }
 .content { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
 .content:has(> .diagram) { justify-content: flex-start; padding-top: 16px; }
 .reveal p { margin: 0; }
 .reveal strong { color: var(--accent); }
 .reveal code, .reveal pre, .diagram text, .role-table td { font-family: 'DejaVu Sans Mono', 'SFMono-Regular', Consolas, monospace; }
 .reveal p code, .reveal li code { font-size: .9em; }
-.code-panel { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 5px; padding: 17px 24px 21px; width: 100%; }
+.code-panel { background: #fff; border: 1px solid var(--line);  border-radius: 5px; padding: 17px 24px 21px; width: 100%; }
 .code-label { display: block; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 13px; }
 .reveal pre { margin: 0; font-size: 25px; line-height: 1.48; white-space: pre-wrap; overflow-wrap: anywhere; }
 .reveal pre code { display: block; padding: 0; max-height: none; overflow: visible; background: none; }
@@ -41,7 +41,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .diagram line { stroke: var(--ink); stroke-width: 2.5; }
 .diagram marker path { fill: var(--ink); }
 .diagram .verticals text { font-size: 23px; }
-.law { text-align: center; font-family: 'DejaVu Sans Mono', monospace; font-size: 28px; color: var(--accent); padding: 15px 20px; background: #e7efeb; border-radius: 5px; }
+.law { text-align: center; font-family: 'DejaVu Sans Mono', monospace; font-size: 28px; color: var(--accent); padding: 15px 20px; background: transparent; border-radius: 5px; }
 .mapping { display: flex; flex-direction: column; gap: 50px; font-size: 33px; }
 .big-list { margin: 0; padding-left: 1.2em; font-size: 33px; }
 .big-list li + li { margin-top: 40px; }
@@ -67,3 +67,14 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
   .reveal .slides section .slide-inner { height: 720px; }
   .reveal .slide-number { display: none !important; }
 }
+
+/* Keep stepping immediate, including the preserved extended deck. */
+.reveal .fragment { transition: none !important; animation: none !important; transform: none !important; }
+.eyebrow { display: none; }
+.code-panel { border: none; border-radius: 0; padding-left: 0; padding-right: 0; background: transparent; }
+.short-deck .diagram { height: 265px; }
+.short-deck .diagram text { font-size: 22px; }
+.short-deck .content { gap: 18px; }
+.short-deck .law { font-size: 23px; padding: 0; white-space: pre-wrap; }
+.short-deck .proof pre { font-size: 21px; }
+.short-deck .caption { font-size: 23px; }

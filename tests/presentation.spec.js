@@ -1,33 +1,33 @@
 import { test, expect } from '@playwright/test';
 
-test('the deck opens, reveals content by keyboard, and keeps speech off the projector', async ({ page }) => {
+test('the short deck advances without animation and keeps speech off the projector', async ({ page }) => {
   const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await page.waitForFunction(() => window.Reveal?.isReady());
-  await expect(page.locator('section.present')).toHaveAttribute('id', 'aim');
-  const firstReveal = page.locator('#aim .opening .fragment');
-  await expect(firstReveal).not.toBeVisible();
-  await page.keyboard.press('Space');
-  await expect(firstReveal).toBeVisible();
-  await expect(page.locator('section.present')).toHaveAttribute('id', 'aim');
-  await expect(page.locator('#aim aside.notes')).not.toBeVisible();
-  await page.keyboard.press('Space');
-  await page.keyboard.press('Space');
   await expect(page.locator('section.present')).toHaveAttribute('id', 'review');
+  await expect(page.locator('#review aside.notes')).not.toBeVisible();
+  expect(await page.evaluate(() => window.Reveal.getConfig().autoAnimate)).toBe(false);
+  expect(await page.evaluate(() => window.Reveal.getConfig().transition)).toBe('none');
+  await expect(page.locator('.fragment')).toHaveCount(0);
+  await page.keyboard.press('Space');
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'reference');
+  await page.evaluate(() => window.Reveal.slide(7));
+  await expect(page.locator('section.present')).toContainText('compose(maybeHeadSquare, sort)');
   expect(errors).toEqual([]);
 });
 
-test('all outline frames have notes, fit on screen, and keep laws below diagrams', async ({ page }) => {
+for (const [route, frameCount] of [['/', 8], ['/?extended=1', 21]]) {
+test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) => {
   const external = [];
   page.on('request', (request) => {
     if (!request.url().startsWith('http://127.0.0.1:5174') && !request.url().startsWith('data:')) external.push(request.url());
   });
-  await page.goto('/');
+  await page.goto(route);
   await page.waitForFunction(() => window.Reveal?.isReady());
   const count = await page.locator('.slides > section').count();
   const frames = await page.locator('.slides > section').evaluateAll((slides) => [...new Set(slides.map((slide) => Number(slide.dataset.outlineFrame)))].sort((a, b) => a - b));
-  expect(frames).toEqual(Array.from({ length: 21 }, (_, index) => index + 1));
+  expect(frames).toEqual(Array.from({ length: frameCount }, (_, index) => index + 1));
   let diagramTop;
   for (let index = 0; index < count; index++) {
     await page.evaluate((index) => { window.Reveal.configure({ autoAnimate: false }); window.Reveal.slide(index, 0, 999); }, index);
@@ -40,6 +40,10 @@ test('all outline frames have notes, fit on screen, and keep laws below diagrams
         const rect = node.getBoundingClientRect();
         if (rect.bottom > bounds.bottom + 1 || rect.right > bounds.right + 1 || rect.left < bounds.left - 1) problems.push(`${node.className || node.tagName} exceeds slide`);
         if (node.scrollWidth > node.clientWidth + 2) problems.push(`${node.tagName} has horizontal overflow`);
+      }
+      for (const line of slide.querySelectorAll('line[marker-end]')) {
+        const id = line.getAttribute('marker-end').slice(5, -1);
+        if (document.getElementById(id)?.tagName.toLowerCase() !== 'marker') problems.push('missing arrowhead');
       }
       const diagram = slide.querySelector('.diagram');
       const law = slide.querySelector('.law');
@@ -56,12 +60,14 @@ test('all outline frames have notes, fit on screen, and keep laws below diagrams
   expect(external).toEqual([]);
 });
 
+}
+
 test('presenter view opens with the script notes', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => window.Reveal?.isReady());
   const popupPromise = page.waitForEvent('popup');
   await page.keyboard.press('s');
   const popup = await popupPromise;
-  await expect(popup.getByText('We keep finding exploitable bugs', { exact: false })).toBeVisible({ timeout: 15000 });
+  await expect(popup.getByText('We want stronger assurance', { exact: false })).toBeVisible({ timeout: 15000 });
   await popup.close();
 });

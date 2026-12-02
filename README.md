@@ -1,9 +1,10 @@
 # Composing correctness
 
 An incremental reveal.js presentation for programmers new to formal verification.
-It starts with a sorting function under review and develops a specification,
-a proof obligation, and a commutative square. The current deck covers the opening;
-composition and the broader Felix/conaled architecture are planned continuations.
+The default eight-slide talk follows a sorting function through a reference, a
+specification, and a checked square. Composing it with `maybeHead` builds
+`greatest` and its proof. Planned duration: 4:40 plus 20 seconds spare; rehearse
+to confirm the pacing. Slides use plain styling and no animated transitions.
 
 ## Run the presentation
 
@@ -23,9 +24,13 @@ when initialized. direnv also watches the package manifest and lock file so
 dependency changes refresh the environment. If you do not use direnv, run
 `nix develop` first and then `pnpm dev`. See [development details](DEVELOPMENT.md).
 
+The preserved longer opening is at **http://127.0.0.1:5173/?extended=1**.
+It retains the earlier ascending-sort example; the short talk uses descending
+order so the head is greatest.
+
 ## Present
 
-- `Space` or `Right`: reveal the next step, then advance.
+- `Space` or `Right`: advance (or reveal the next step in the extended version).
 - `Left`: go back.
 - `Esc`: slide overview.
 - `F`: fullscreen.
@@ -52,6 +57,7 @@ direnv exec . pnpm export:pdf
 - `dist/slides.pdf` preserves incremental reveal steps.
 - `dist/slides-complete.pdf` shows each slide with all its reveals visible.
 
+The default talk has no fragments, so both exports contain the same eight slides.
 These are slide PDFs. The separate prose handout is [handout.md](handout.md).
 PDF export uses Chromium, supplied by the Nix shell on Linux. On macOS, install
 Playwright's browser once with `pnpm exec playwright install chromium`.
@@ -61,6 +67,7 @@ Playwright's browser once with `pnpm exec playwright install chromium`.
 | File | Purpose |
 |---|---|
 | [slide-outline.md](slide-outline.md) | Talk script, code examples, and speaker notes. |
+| [extended-outline.md](extended-outline.md) | Preserved longer opening; rendered by `src/extended-slides.js`. |
 | [src/slides.js](src/slides.js) | Projected content, reveal steps, and SVG diagrams. |
 | [src/style.css](src/style.css) | Typography, colors, and layout. |
 | [handout.md](handout.md) | Earlier, fuller prose draft; it has not yet been synchronized with all slide revisions. |
@@ -69,7 +76,9 @@ The deck reads its code examples and speaker notes from the outline. Changes to
 projected prose or reveal order also belong in `src/slides.js`. Vite reloads the
 presentation while `pnpm dev` is running.
 
-The Lean examples illustrate unfinished proofs. `sorry` is explicitly marked;
+The short deck uses illustrative pseudocode and assumes supplied primitive proofs.
+It does not claim to have verified the dispatcher shown at the start.
+The extended Lean examples illustrate unfinished proofs. `sorry` is explicitly marked;
 this presentation is not a verified implementation of the sorting algorithms.
 
 ## Check
