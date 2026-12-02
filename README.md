@@ -12,8 +12,17 @@ Start with a function:
 
 ```text
 sort : List Int → List Int
-sort xs = ...
+sort xs =
+  let n = length xs
+  if n < 32 then
+    insertionSort xs
+  else if n < 4096 then
+    heapSort xs
+  else
+    mergeSort xs
 ```
+
+This is illustrative pseudocode for an adaptive sort. The thresholds are example choices, not performance recommendations. Behind these three calls are different algorithms, with shifting elements, heap invariants, recursive splitting, and merging. Understanding the dispatcher does not establish that all those details are correct.
 
 Is it correct?
 
@@ -45,6 +54,34 @@ VerifiedSort {
 ```
 
 The proof field contains a machine-checkable justification of the equation. Filling it with `true` is insufficient. The checker verifies that the supplied proof establishes precisely the required proposition.
+
+Suppose we already have proofs for each component, all using the same reference:
+
+```text
+insertionCorrect xs : insertionSort xs = bubbleSort xs
+heapCorrect xs      : heapSort xs      = bubbleSort xs
+mergeCorrect xs     : mergeSort xs     = bubbleSort xs
+```
+
+The overall proof follows the same branches as the implementation:
+
+```text
+sortCorrect xs : sort xs = bubbleSort xs
+sortCorrect xs =
+  let n = length xs
+  if n < 32 then
+    insertionCorrect xs
+  else if n < 4096 then
+    heapCorrect xs
+  else
+    mergeCorrect xs
+```
+
+In each branch, expanding `sort` under that branch's condition leaves exactly the equation proved by the selected component. These are proof sketches in pseudocode; they are not machine-checked code in this document. The component proofs are assumed here and must be supplied in a verified implementation.
+
+We can package `sort` and `sortCorrect` together as a `VerifiedSort`. The hard work of proving heap and merge invariants stays inside their component proofs. Changing the thresholds preserves correctness because every branch meets the same contract for every input. Whether the new thresholds improve performance is a separate question.
+
+This is composition through **choice**. Sequencing operations is another form of composition; the commutative square makes its proof just as reusable.
 
 Now suppose our implementation uses arrays while the reference uses lists. We cannot compare their outputs directly. We need to say what an array *means* as a list:
 
@@ -114,7 +151,7 @@ That brings us to category theory.
 
 Functions have identities and associative composition. A category captures that structure: objects, arrows called *morphisms*, and laws for composing them. Functions are one example. Here, our verified squares are another.
 
-In the **arrow category**, the objects are interpretation arrows such as `decode : Concrete → Meaning`. The morphisms between those objects are commutative squares. Composition is the pasting operation we just used.
+In the **arrow category**, the objects are interpretation arrows such as `decode : Concrete → Meaning`. The morphisms between those objects are commutative squares. Composition is the pasting operation we just used. To model branching as well, we add structure for alternatives and case analysis. The adaptive sort illustrates why that structure is useful: each possible branch preserves the same meaning.
 
 We can also stack squares vertically: prove that optimized code agrees with a reference implementation, then prove that the reference agrees with a mathematical specification. Together they connect the optimized code to that specification.
 
