@@ -23,7 +23,7 @@ Let's start with a code review.
 **Screen**
 
 ```text
-customSort(xs)
+function customSort(xs) {
 ```
 
 **Say**
@@ -203,17 +203,9 @@ We want to write this claim in the language and require a checked justification 
 
 **Screen**
 
-Show the same definition and obligation in Lean:
+Show the same obligation in Lean:
 
 ```lean
-def customSort (xs : List Int) : List Int :=
-  if xs.length < 32 then
-    insertionSort (xs)
-  else if xs.length < 4096 then
-    heapSort (xs)
-  else
-    mergeSort (xs)
-
 theorem customSort_eq_bubbleSort :
     customSort = bubbleSort := by
   sorry
