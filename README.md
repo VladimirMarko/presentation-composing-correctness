@@ -11,16 +11,17 @@ From this repository:
 
 ```sh
 direnv allow
-direnv exec . pnpm install --frozen-lockfile
 direnv exec . pnpm dev
 ```
 
 Open **http://127.0.0.1:5173/** in your browser. Keep the terminal running;
 press `Ctrl+C` there to stop the server. With direnv's shell hook active, the
-last two commands can be shortened to `pnpm install --frozen-lockfile` and `pnpm dev`.
+last command can be shortened to `pnpm dev`.
 
-The Nix shell provides Node.js and pnpm. If you do not use direnv, run `nix develop`
-first and then the pnpm commands. See [development details](DEVELOPMENT.md).
+The Nix shell provides Node.js and pnpm and runs `pnpm install --frozen-lockfile`
+when initialized. direnv also watches the package manifest and lock file so
+dependency changes refresh the environment. If you do not use direnv, run
+`nix develop` first and then `pnpm dev`. See [development details](DEVELOPMENT.md).
 
 ## Present
 
@@ -80,3 +81,6 @@ direnv exec . pnpm build
 
 Browser checks cover keyboard reveals, presenter notes, slide coverage, layout
 bounds, diagram-law placement, and locally served assets.
+
+Repository-local agent workflows and presentation conventions are documented in
+[AGENTS.md](AGENTS.md).

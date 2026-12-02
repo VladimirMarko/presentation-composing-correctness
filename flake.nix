@@ -22,6 +22,10 @@
               nodejs
               pnpm
             ] ++ lib.optionals stdenv.hostPlatform.isLinux [ chromium ];
+
+            shellHook = ''
+              pnpm install --frozen-lockfile
+            '';
           };
         });
     };

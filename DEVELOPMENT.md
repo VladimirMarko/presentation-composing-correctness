@@ -8,7 +8,6 @@ With Nix flakes and a direnv shell hook available, run:
 
 ```sh
 direnv allow
-direnv exec . pnpm install --frozen-lockfile
 direnv exec . pnpm dev
 ```
 
@@ -17,6 +16,12 @@ for presentation controls, editing, and exports. The server listens on localhost
 and fails if the port is occupied rather than silently choosing another port.
 
 For an interactive shell without direnv, use `nix develop`.
+
+The shell hook runs `pnpm install --frozen-lockfile` whenever the development
+environment is loaded, including through `direnv exec`. nix-direnv caches the
+Nix environment but still runs the hook; pnpm reuses installed dependencies
+when they already match the lock file. direnv also watches `package.json` and
+`pnpm-lock.yaml` so dependency edits invalidate its cached environment.
 
 ## Browser checks and PDF export
 
@@ -45,5 +50,17 @@ direnv exec . pnpm --version
 
 After changing dependencies, commit both `package.json` and `pnpm-lock.yaml`.
 The installed pnpm version is recorded in `package.json`; keep it aligned with
-the Nix shell when updating `flake.lock`. Dependency installation is explicit,
-so merely entering the directory does not run pnpm lifecycle scripts.
+the Nix shell when updating `flake.lock`. To change dependencies, use pnpm's
+add/update commands and commit the resulting manifest and lock file together;
+the shell hook installs the locked versions without updating the lock file.
+
+## Verification by change
+
+- Prose-only changes: inspect the affected text and links.
+- Outline code, renderer, or layout changes: run `pnpm test` and `pnpm build`,
+  then visually inspect the affected slides.
+- PDF export changes: also run `pnpm export:pdf` and inspect the affected pages.
+- Nix or direnv changes: run the environment checks above and exercise the shell
+  hook through direnv. Flake evaluation alone does not establish runtime behavior.
+- Agent skill changes: validate skill metadata and local references, and review
+  the applicable workflow against this repository's commands and conventions.
