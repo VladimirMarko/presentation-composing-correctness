@@ -23,7 +23,7 @@ Let's start with a code review.
 **Screen**
 
 ```text
-function customSort(xs) {
+function customSort(xs, key) {
 ```
 
 **Say**
@@ -34,21 +34,21 @@ Call the element type `T`. We choose a function `key: T → Int` that tells us w
 
 Let's have a look.
 
-*Presenter note:* Fix `T` and `key` for the example. All sorting functions use that same key, so we can keep it out of their argument lists. `Int` describes the comparison key, not the elements being rearranged.
+*Presenter note:* Keep `key` explicit in signatures and calls through slide 6. Slide 7 will announce the convention for suppressing this argument. `Int` describes the comparison key, not the elements being rearranged.
 
 ## 3. Open the definition
 
 **Screen**
 
 ```text
-function customSort(xs) {
+function customSort(xs, key) {
   const n = length(xs);
   if (n < 32) {
-    return insertionSort(xs);
+    return insertionSort(xs, key);
   } else if (n < 4096) {
-    return heapSort(xs);
+    return heapSort(xs, key);
   } else {
-    return mergeSort(xs);
+    return mergeSort(xs, key);
   }
 }
 ```
@@ -68,13 +68,12 @@ Let's put aside whether this is faster. Is it even correct?
 Add the signature, then hide the body:
 
 ```text
-// Fixed for this example: key: T → Int
-function customSort(xs: List<T>): List<T>
+function customSort(xs: List<T>, key: T → Int): List<T>
 ```
 
 **Say**
 
-Maybe a checked type can help. We give it a list of values of type `T`, and it returns a list of values of the same type.
+Maybe a checked type can help. We give it a list of values of type `T` and a function that computes an integer key for each value. It returns a list of values of the same type.
 
 That's something. But how much?
 
@@ -103,11 +102,11 @@ The type checker has checked what we asked. We haven't asked enough.
 **Screen**
 
 ```text
-// key(task) = task.priority
+const key = task => task.priority;
 const urgent = {name: "urgent", priority: 1};
 const normal = {name: "normal", priority: 2};
 const later  = {name: "later",  priority: 3};
-assert(customSort([later, urgent, normal]) == [urgent, normal, later]);
+assert(customSort([later, urgent, normal], key) == [urgent, normal, later]);
 ```
 
 Then reveal:
@@ -128,6 +127,16 @@ But passing our selected examples doesn't establish the claim for every input. W
 
 **Screen**
 
+Before drawing the arrows, reveal this notation convention:
+
+**Fix `T` and `key: T → Int`. From here on, omit the repeated `key` argument.**
+
+```text
+customSort(xs) means customSort(xs, key)
+```
+
+Then collapse the function into an arrow and add the reference:
+
 ```text
 List<T> ─── customSort ───▶ List<T>
 
@@ -136,11 +145,13 @@ List<T> ─── bubbleSort ───▶ List<T>
 
 **Say**
 
+Let's choose the element type and key function once. From now on, every sorting implementation and specification uses that same key, so we won't keep passing it on screen. A call to `key(x)` still means computing an element's key; we are only hiding the repeated parameter.
+
 What if we write a second program that does the same job, but is easy to analyze?
 
 What's an easy sort? Bubble sort: two nested loops. That sounds manageable.
 
-*Presenter note:* First collapse `customSort` into the top arrow, then reveal the reference below it. The arrows summarize input and output types; they make no correctness claim yet.
+*Presenter note:* The notation convention specializes each function to one fixed key; it does not remove the key from the API or claim independence from it. It applies to `bubbleSort`, the component sorts, `sortContract`, and `sortSpec` too. Read subsequent definitions in an enclosing scope containing this key. The arrows now have type `List<T> → List<T>` and make no correctness claim yet. The argument can be repeated for any choice of key, but each displayed equation uses the same fixed one on both sides.
 
 ## 8. Open the reference
 
@@ -326,7 +337,7 @@ This describes acceptable results. It doesn't tell us how to compute them.
 **Screen**
 
 ```text
-key(task) = task.priority
+// Same task-priority key as before.
 
 input:  [{name: "email", priority: 1}, {name: "call", priority: 1}]
 
