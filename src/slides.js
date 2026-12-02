@@ -1,4 +1,5 @@
 import { escapeHtml as esc } from './outline.js';
+import { typeset } from './math.js';
 import { highlightLean } from './highlight.js';
 
 export function renderSlides(frames) {
@@ -10,6 +11,7 @@ export function renderSlides(frames) {
   };
   const caption = text => `<p class="caption">${text}</p>`;
   const law = (n, i = 0) => `<p class="law">${esc(frames.get(n).codes[i])}</p>`;
+  const math = (n, i = 0, css = '') => `<div class="math ${css}">${typeset(frames.get(n).codes[i])}</div>`;
   const square = (label, id, offset = 0, width = 1100) => {
     const left = offset + 90, right = offset + width - 90;
     const node = (x,y,t) => `<text x="${x}" y="${y+8}">${esc(t)}</text>`;
@@ -22,10 +24,10 @@ export function renderSlides(frames) {
   const slide = (n, id, body) => `<section class="short-deck" id="${id}" data-outline-frame="${n}"><div class="slide-inner"><h2>${esc(frames.get(n).title)}</h2><div class="content">${body}</div><aside class="notes">${frames.get(n).notes}</aside></div></section>`;
   return [
     slide(1,'review',block(1)+caption('T: records. key: integer priority. Descending, stable order.')),
-    slide(2,'reference',block(2,0,'compact')+caption('Actual Lean, including local mutation and loops.')),
-    slide(3,'proof',block(3)+caption('A required proof, not a proof supplied by this declaration.')+caption('Selected tests cannot establish equality for every input.')),
-    slide(4,'specification',block(4,0,'compact')+caption('Fix key from here on: sortSpec and all squares use that same key.')),
-    slide(5,'square',diagram(['customSort (key)'],'custom')+law(5)+caption('Across then down = down then across, for every input.')),
+    slide(2,'reference',block(2,0,'compact')),
+    slide(3,'proof',block(3)+caption('Prop: a statement whose truth needs a proof.')+caption('Define the claim, then supply a proof for Lean to check.')),
+    slide(4,'specification',math(4)+block(4,1,'compact')+caption('Same records and counts; descending keys; ties retain input order.')+caption('Fix key from here on. In Lean, ∧ means “and”.')),
+    slide(5,'square',diagram(['customSort (key)'],'custom')+math(5,0,'law')+law(5,1)+math(5,2,'composition-definition')),
     slide(6,'package',block(6,0,'compact')+caption('insertionSquare and mergeSquare both have type SortSquare sortSpec.')+caption('The specification is in the type; each value carries implementation and proof.')),
     slide(7,'composition',diagram(['left.impl','right.impl'],'branches')+block(7,0,'compact branch-code')),
     slide(8,'verified-sort',diagram(['verifiedSort.impl'],'result')+block(8,0,'compact')+law(8,1)+caption('Felix / conaled: build programs and their proofs together.')),

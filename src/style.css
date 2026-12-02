@@ -84,3 +84,10 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .short-deck .branch-code { padding: 0; }
 .short-deck .branch-code pre { font-size: 20px; line-height: 1.25; }
 .short-deck .branch-code .code-label { display: none; }
+.reveal .math { font-size: 25px; }
+.reveal .math .katex-display { margin: .15em 0; }
+.reveal .math.law { font-size: 27px; }
+.reveal .composition-definition { font-size: 22px; color: var(--muted); }
+.short-deck[data-outline-frame="4"] .content { gap: 13px; }
+.short-deck[data-outline-frame="4"] .code-panel { padding-top: 5px; padding-bottom: 5px; }
+.short-deck[data-outline-frame="4"] .caption { font-size: 21px; }

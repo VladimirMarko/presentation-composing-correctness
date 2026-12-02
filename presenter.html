@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Composing correctness — Presenter</title>
+</head>
+<body class="presenter">
+  <header>
+    <div class="navigation">
+      <button id="previous" type="button">Previous</button>
+      <span id="position" aria-live="polite"></span>
+      <button id="next" type="button">Next</button>
+    </div>
+    <div class="timer-controls">
+      <output id="timer" aria-label="Elapsed time">00:00</output>
+      <button id="toggle-timer" type="button">Start timer</button>
+      <button id="reset-timer" type="button">Reset timer</button>
+    </div>
+    <button id="toggle-previews" type="button" aria-expanded="true">Hide previews</button>
+    <button id="close" type="button">Close presenter</button>
+  </header>
+  <p id="status" role="status">Connecting to the presentation…</p>
+  <main>
+    <div id="previews">
+      <section aria-label="Current slide"><h2>Current</h2><div id="current-slide" class="preview" tabindex="0"><div class="reveal"><div class="slides"></div></div></div></section>
+      <section aria-label="Upcoming slide"><h2>Upcoming</h2><div id="upcoming-slide" class="preview" tabindex="0"><div class="reveal"><div class="slides"></div></div></div></section>
+    </div>
+    <section id="speaker-notes" aria-label="Speaker notes"><h2>Notes</h2><div class="notes-content"></div></section>
+  </main>
+  <script type="module" src="/src/presenter.js"></script>
+</body>
+</html>

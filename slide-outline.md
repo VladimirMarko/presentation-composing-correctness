@@ -51,34 +51,41 @@ the next priority is higher. Equal priorities stay in input order.
 The exclamation marks mean checked indexing that can panic if out of bounds;
 these loop bounds keep both indices valid. We still owe a correctness argument.
 
-## 3. Make the compiler check the claim
+## 3. State the claim in Lean
 
 Target: 0:50–1:25.
 
 ```lean
-variable (agreement : customSort (key) = bubbleSort (key))
+def agreesWithReference (key : T → Int) : Prop :=
+  customSort (key) = bubbleSort (key)
 ```
 
 **Say**
 
 We want equality for every input, not only the inputs we happened to test.
-In Lean, a proposition can be the type of a proof. Agreement here names the
-required proof that the two functions are equal.
+Prop means a mathematical statement. This definition gives a name to the claim
+that the two functions agree. Defining the claim does not make it true.
 
-This variable declaration is an assumption, not a proof we have supplied. Lean
-does not decide arbitrary program equivalence. We must construct evidence,
-and the compiler checks it. If our custom implementation is wrong, we cannot
-supply a sound proof of this claim.
+We must supply a proof, which Lean checks. Lean does not decide arbitrary program
+equivalence. If our implementation is wrong, we cannot supply a sound proof of
+this statement. The next step is to make the statement itself easier to inspect.
 
 ## 4. Replace the reference with a specification
 
 Target: 1:25–2:05.
 
-```text
-sortSpec(xs) = the unique ys such that:
-  ys contains exactly the same values as xs, with multiplicities;
-  keys in ys are nonincreasing;
-  equal-key values retain their input order.
+```tex
+\begin{gathered}
+\operatorname{sortSpec}(x)=\text{the unique }y\text{ such that}\\[0.5em]
+\operatorname{sameValues}(x,y)\;\land\;\operatorname{descending}(y)\;\land\;\operatorname{stable}(x,y)
+\end{gathered}
+```
+
+```lean
+def sortContract (key : T → Int) (xs ys : List T) : Prop :=
+  sameValues (xs) (ys) ∧
+  descending (key) (ys) ∧
+  stable (key) (xs) (ys)
 ```
 
 **Say**
@@ -88,17 +95,27 @@ sorting directly: preserve the records, order their keys, and preserve input
 order for ties. Without that last requirement, two tasks with equal priority
 could appear in either order.
 
-This is a mathematical definition, not executable Lean. Existence and uniqueness
-need justification. Fix the key from here on; sortSpec and the component squares
-all refer to that same key. The specification uses lists, so it need not mention
-array indexing or swapping.
+The mathematics names the unique output. The Lean definition below it says when
+an output is acceptable: the three readable conditions joined by “and”. The
+helper definitions spell out permutations, pairwise key order, and preservation
+of the sequence at each key. Existence and uniqueness still need justification.
+Fix key from here on: sortSpec and every component square use that same key.
 
 ## 5. Connect implementation and specification
 
 Target: 2:05–2:45.
 
+```tex
+\operatorname{toList}\circ\operatorname{customSort}(key)
+=\operatorname{sortSpec}\circ\operatorname{toList}
+```
+
 ```text
 (customSort (key) (xs)).toList = sortSpec (xs.toList)
+```
+
+```tex
+(f\circ g)(x)=f(g(x))
 ```
 
 **Say**
@@ -108,7 +125,9 @@ arrows translate between those representations. Go across and down: run the
 array algorithm, then read the result as a list. Go down and across: read the
 input as a list, then apply the specification.
 
-Those routes must agree for every input. That is a commutative square. We have
+The circle means function composition: apply the right-hand function first.
+The compact equation states equality of the two routes; the next line is the
+same law at an input. That is a commutative square. We have
 written the obligation for the whole dispatcher. To establish it, we will
 build from checked squares for its two components.
 

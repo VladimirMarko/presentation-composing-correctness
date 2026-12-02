@@ -73,3 +73,100 @@ test('presenter view opens with the script notes', async ({ page }) => {
   await expect(popup.getByText('We want stronger assurance', { exact: false })).toBeVisible({ timeout: 15000 });
   await popup.close();
 });
+
+test('presenter notes follow navigation in the main window', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  const opened = page.waitForEvent('popup');
+  await page.keyboard.press('s');
+  const presenter = await opened;
+  await expect(presenter.getByText('We want stronger assurance', { exact: false })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(presenter.getByText('Correct with respect to what?', { exact: false })).toBeVisible({ timeout: 3000 });
+});
+
+test('presenter slide navigation updates the main window and notes', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  const opened = page.waitForEvent('popup');
+  await page.keyboard.press('s');
+  const presenter = await opened;
+  await expect(presenter.getByText('We want stronger assurance', { exact: false })).toBeVisible();
+  await presenter.locator('#current-slide').click();
+  await presenter.keyboard.press('ArrowRight');
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'reference', {timeout:3000});
+  await expect(presenter.getByText('Correct with respect to what?', { exact: false })).toBeVisible();
+});
+
+test('an open presenter reconnects after the deck reloads', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  const opened = page.waitForEvent('popup');
+  await page.keyboard.press('s');
+  const presenter = await opened;
+  await expect(presenter.getByText('We want stronger assurance', { exact: false })).toBeVisible();
+  await page.reload();
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  await page.keyboard.press('ArrowRight');
+  await expect(presenter.getByText('Correct with respect to what?', { exact: false })).toBeVisible({timeout:3000});
+});
+
+test('presenter timer waits for Start and has an explicit close control', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  const opened = page.waitForEvent('popup');
+  await page.keyboard.press('s');
+  const presenter = await opened;
+  await expect(presenter.getByRole('button', {name:'Start timer', exact:true})).toBeVisible();
+  await expect(presenter.getByRole('button', {name:'Close presenter', exact:true})).toBeVisible();
+  await presenter.clock.install();
+  await presenter.clock.fastForward(5000);
+  await expect(presenter.locator('#timer')).toHaveText('00:00');
+  await presenter.getByRole('button', {name:'Start timer', exact:true}).click();
+  await presenter.clock.fastForward(3000);
+  await expect(presenter.locator('#timer')).toHaveText('00:03');
+  await presenter.getByRole('button', {name:'Pause timer', exact:true}).click();
+  await presenter.clock.fastForward(5000);
+  await expect(presenter.locator('#timer')).toHaveText('00:03');
+  await presenter.getByRole('button', {name:'Reset timer', exact:true}).click();
+  await expect(presenter.locator('#timer')).toHaveText('00:00');
+  await presenter.getByRole('button', {name:'Hide previews', exact:true}).click();
+  await expect(presenter.locator('#previews')).not.toBeVisible();
+  await presenter.keyboard.press('ArrowRight');
+  await expect(presenter.locator('.notes-content')).toContainText('Correct with respect to what?');
+  await presenter.getByRole('button', {name:'Show previews', exact:true}).click();
+  await expect(presenter.locator('#upcoming-slide h2')).toHaveText('State the claim in Lean');
+  const closed = presenter.waitForEvent('close');
+  await presenter.getByRole('button', {name:'Close presenter', exact:true}).click();
+  await closed;
+});
+
+ test('presenter previews the next fragment and handles the last slide', async ({ page }) => {
+  await page.goto('/?extended=1');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  const opened = page.waitForEvent('popup');
+  await page.keyboard.press('s');
+  const presenter = await opened;
+  await expect(presenter.locator('#current-slide .opening .fragment')).not.toBeVisible();
+  await expect(presenter.locator('#upcoming-slide .opening .fragment')).toBeVisible();
+  await presenter.keyboard.press('ArrowRight');
+  await expect(presenter.locator('#current-slide .opening .fragment')).toBeVisible();
+  await page.evaluate(() => window.Reveal.slide(window.Reveal.getTotalSlides() - 1, 0, 999));
+  await expect(presenter.getByRole('button', {name:'Next', exact:true})).toBeDisabled();
+  await expect(presenter.locator('#upcoming-slide .slides')).toBeEmpty();
+});
+
+test('both presenter previews fit beside the notes without horizontal overflow', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  const opened = page.waitForEvent('popup');
+  await page.keyboard.press('s');
+  const presenter = await opened;
+  await presenter.setViewportSize({width:1200,height:850});
+  await expect(presenter.locator('#current-slide h2')).toBeVisible();
+  const fits = await presenter.evaluate(() => {
+    const within = node => node.getBoundingClientRect().right <= innerWidth + 1;
+    return within(document.querySelector('#current-slide')) && within(document.querySelector('#upcoming-slide')) && document.body.scrollWidth <= innerWidth;
+  });
+  expect(fits).toBe(true);
+});

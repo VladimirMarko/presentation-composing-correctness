@@ -34,7 +34,16 @@ short talk uses highlighted Lean and descending stable sorting.
 - `Left`: go back.
 - `Esc`: slide overview.
 - `F`: fullscreen.
-- `S`: presenter view with spoken text, notes, and a timer. Allow its popup.
+- `S`: open the presenter window. Allow its popup.
+- In the presenter: arrow keys or Previous/Next move the main presentation.
+  Current/upcoming previews and spoken notes follow the main deck.
+- Start timer begins timing; Pause freezes it; Reset returns to zero and stops it.
+- Hide previews gives the notes more space. Close presenter, `Esc`, or `S` closes
+  the presenter without closing the main presentation.
+
+After upgrading from the old speaker view, close that window once, reload the
+main deck, and press `S`. The new presenter reads the main deck directly instead
+of loading two more copies in embedded frames.
 
 All presentation assets are served locally. No network connection is needed
 once dependencies have been installed. Serve the deck over HTTP; do not open
@@ -69,6 +78,7 @@ Playwright's browser once with `pnpm exec playwright install chromium`.
 | [slide-outline.md](slide-outline.md) | Talk script, code examples, and speaker notes. |
 | [extended-outline.md](extended-outline.md) | Preserved longer opening; rendered by `src/extended-slides.js`. |
 | [src/slides.js](src/slides.js) | Projected content, reveal steps, and SVG diagrams. |
+| [src/presenter.js](src/presenter.js) | Presenter navigation, cloned previews, notes, and manual timer. |
 | [src/style.css](src/style.css) | Typography, colors, and layout. |
 | [handout.md](handout.md) | Earlier, fuller prose draft; it has not yet been synchronized with all slide revisions. |
 
@@ -81,7 +91,8 @@ The companion includes executable insertion sort, merge sort, and bubble sort,
 and proves the conditional combinator and the dispatcher law **given** component
 correctness proofs. It does not prove the sorting algorithms correct or establish
 the specification's existence and uniqueness. These are explicit parameters;
-there are no admitted proofs. The mathematical specification is labelled as such.
+there are no admitted proofs. The mathematical specification and composition laws use locally bundled KaTeX
+fonts. The specification also appears as a readable Lean contract.
 The list-backed array wrappers demonstrate semantics, not a performance result.
 
 The example specializes conaled's [Square and copair construction](../conaled/Squares.lean):

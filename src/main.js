@@ -1,5 +1,4 @@
 import Reveal from 'reveal.js';
-import Notes from 'reveal.js/plugin/notes';
 import 'reveal.js/reveal.css';
 import './style.css';
 import outline from '../slide-outline.md?raw';
@@ -26,9 +25,14 @@ const deck = new Reveal({
   backgroundTransition: 'none',
   pdfSeparateFragments: query.get('handout') !== '1',
   pdfMaxPagesPerSlide: 1,
-  plugins: [Notes],
+
 });
 
 // Expose the supported Reveal API for local presenter tooling and browser checks.
 window.Reveal = deck;
 await deck.initialize();
+let presenter;
+deck.addKeyBinding({ keyCode: 83, key: 'S', description: 'Open presenter view' }, () => {
+  if (presenter && !presenter.closed) { presenter.focus(); return; }
+  presenter = window.open(new URL('presenter.html', location.href), 'composing-correctness-presenter', 'popup,width=1200,height=850');
+});

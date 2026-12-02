@@ -39,19 +39,30 @@ def bubbleSort [Inhabited T] (key : T → Int)
   return ys
 -- END 2-0
 
--- An obligation, not an axiom or a completed theorem. No sorry is admitted.
+-- A named proposition; defining it supplies no proof of its truth.
 section Reference
-variable [Inhabited T] (key : T → Int)
+variable [Inhabited T]
 -- BEGIN 3-0
-variable (agreement : customSort (key) = bubbleSort (key))
+def agreesWithReference (key : T → Int) : Prop :=
+  customSort (key) = bubbleSort (key)
 -- END 3-0
 end Reference
 
 -- Formal counterpart of the mathematical requirements on slide 4.
-def sortContract (key : T → Int) (xs ys : List T) : Prop :=
-  xs.Perm (ys) ∧
-  ys.Pairwise (fun x y => key (x) ≥ key (y)) ∧
+def sameValues (xs ys : List T) : Prop := xs.Perm (ys)
+
+def descending (key : T → Int) (ys : List T) : Prop :=
+  ys.Pairwise (fun x y => key (x) ≥ key (y))
+
+def stable (key : T → Int) (xs ys : List T) : Prop :=
   ∀ k, ys.filter (fun x => key (x) == k) = xs.filter (fun x => key (x) == k)
+
+-- BEGIN 4-1
+def sortContract (key : T → Int) (xs ys : List T) : Prop :=
+  sameValues (xs) (ys) ∧
+  descending (key) (ys) ∧
+  stable (key) (xs) (ys)
+-- END 4-1
 
 -- Existence and uniqueness are obligations, not established by this file.
 noncomputable def specification (key : T → Int)
@@ -59,6 +70,17 @@ noncomputable def specification (key : T → Int)
       ∀ zs, sortContract (key) (xs) (zs) → zs = ys)
     (xs : List T) : List T :=
   Classical.choose (existsUnique (xs))
+
+-- Standard Lean composition notation, and the equivalence of the two slide laws.
+theorem composition_apply {A B C : Type} (f : B → C) (g : A → B) (x : A) :
+    (f ∘ g) (x) = f (g (x)) := rfl
+
+theorem square_forms (key : T → Int) (sortSpec : List T → List T) :
+    (Array.toList ∘ customSort (key) = sortSpec ∘ Array.toList) ↔
+    (∀ xs, (customSort (key) (xs)).toList = sortSpec (xs.toList)) := by
+  constructor
+  · intro h xs; exact congrFun (h) (xs)
+  · intro h; exact funext (h)
 
 section Squares
 variable (sortSpec : List T → List T)

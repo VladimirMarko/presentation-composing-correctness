@@ -38,6 +38,28 @@ then Playwright's downloaded Chromium. The Linux Nix shell supplies the browser.
 On macOS, run `pnpm exec playwright install chromium` once before testing or
 exporting. The development server itself does not need a headless browser.
 
+## LibreWolf / Firefox presenter check
+
+The browser suite covers navigation from both windows, current/upcoming previews,
+notes, reload/reconnect, extended-deck fragments, timer controls, and closing.
+For the actual LibreWolf browser, start a temporary WebDriver service:
+
+```sh
+nix shell --inputs-from . nixpkgs#geckodriver --command geckodriver --port 4444
+```
+
+With the presentation server running, use a second terminal:
+
+```sh
+FIREFOX_BINARY=/path/to/librewolf-bin direnv exec . node scripts/check-presenter-webdriver.mjs
+```
+
+Point at the real executable, not a shell wrapper. This creates and deletes a
+fresh temporary browser profile; it does not open the normal user profile.
+Optional `DECK_URL` and `WEBDRIVER_URL` select another local server. Stop
+geckodriver afterward with Ctrl+C. This is a one-off verification tool, not a
+persistent service or browser configuration change.
+
 ## Environment changes
 
 Validate all declared shell outputs and the local runtime:
