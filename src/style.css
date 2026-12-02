@@ -1,0 +1,69 @@
+:root {
+  color-scheme: light;
+  --paper: #f7f7f2;
+  --ink: #172e34;
+  --muted: #52696e;
+  --accent: #007d76;
+  --line: #cdd8d4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+.reveal-viewport { background: var(--paper); }
+.reveal { font-family: 'Inter', 'Segoe UI', sans-serif; font-size: 30px; line-height: 1.45; }
+.reveal .slides { text-align: left; }
+.reveal .slides > section { height: 100%; padding: 0; }
+.slide-inner { height: 100%; padding: 36px 64px 40px; display: flex; flex-direction: column; }
+.eyebrow { color: var(--accent); font-size: 16px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 20px; }
+.eyebrow span { color: var(--muted); }
+.reveal h2 { color: var(--ink); font-size: 43px; line-height: 1.15; letter-spacing: -.025em; font-weight: 650; margin: 0 0 26px; }
+.content { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.content:has(> .diagram) { justify-content: flex-start; padding-top: 16px; }
+.reveal p { margin: 0; }
+.reveal strong { color: var(--accent); }
+.reveal code, .reveal pre, .diagram text, .role-table td { font-family: 'DejaVu Sans Mono', 'SFMono-Regular', Consolas, monospace; }
+.reveal p code, .reveal li code { font-size: .9em; }
+.code-panel { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 5px; padding: 17px 24px 21px; width: 100%; }
+.code-label { display: block; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 13px; }
+.reveal pre { margin: 0; font-size: 25px; line-height: 1.48; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reveal pre code { display: block; padding: 0; max-height: none; overflow: visible; background: none; }
+.compact pre { font-size: 21px; line-height: 1.35; }
+.reveal mark { background: #ffe8b5; color: #774500; border-radius: 3px; padding: 1px 5px; }
+.caption { color: var(--muted); font-size: 24px; max-width: 1050px; }
+.lead { font-size: 34px; }
+.opening { display: grid; grid-template-columns: 1fr 1fr; gap: 55px; font-size: 39px; line-height: 1.3; }
+.muted { color: var(--muted); }
+.reveal blockquote { margin: 0; padding: 12px 0 12px 28px; border-left: 4px solid var(--accent); font-size: 39px; line-height: 1.4; }
+.attribution { font-size: 21px; color: var(--muted); }
+.reveal a { color: var(--accent); text-underline-offset: 4px; }
+.diagram { width: 100%; height: 340px; flex-shrink: 0; overflow: visible; }
+.diagram text { fill: var(--ink); text-anchor: middle; font-size: 26px; }
+.diagram .arrow-label { fill: var(--accent); }
+.diagram line { stroke: var(--ink); stroke-width: 2.5; }
+.diagram marker path { fill: var(--ink); }
+.diagram .verticals text { font-size: 23px; }
+.law { text-align: center; font-family: 'DejaVu Sans Mono', monospace; font-size: 28px; color: var(--accent); padding: 15px 20px; background: #e7efeb; border-radius: 5px; }
+.mapping { display: flex; flex-direction: column; gap: 50px; font-size: 33px; }
+.big-list { margin: 0; padding-left: 1.2em; font-size: 33px; }
+.big-list li + li { margin-top: 40px; }
+.task-pair { display: flex; gap: 25px; }
+.task { border: 1px solid var(--line); background: white; border-radius: 6px; padding: 24px 35px; min-width: 260px; display: flex; flex-direction: column; gap: 8px; }
+.task span { color: var(--muted); font-size: 23px; }
+.small-label { color: var(--muted); font-size: 23px; }
+.results { display: flex; gap: 65px; padding-top: 10px; font-size: 32px; }
+.check { color: var(--accent); }
+.definitions { margin: 0; font-size: 27px; }
+.definitions > div { display: grid; grid-template-columns: 230px 1fr; gap: 24px; margin: 15px 0; }
+.definitions dt { font-family: monospace; color: var(--accent); }
+.definitions dd { margin: 0; }
+.role-table { border-collapse: collapse; width: 100%; font-size: 25px; }
+.role-table th { color: var(--muted); text-align: left; font-size: 20px; font-weight: 500; }
+.role-table td, .role-table th { border-bottom: 1px solid var(--line); padding: 12px 18px; }
+.role-table td:last-child { color: var(--accent); }
+.reveal .progress { color: var(--accent); height: 3px; }
+.reveal .controls { color: var(--accent); }
+.reveal .slide-number { background: transparent; color: var(--muted); left: 24px; right: auto; bottom: 14px; font-size: 13px; }
+@media print {
+  body { background: var(--paper); }
+  .reveal .slides section .slide-inner { height: 720px; }
+  .reveal .slide-number { display: none !important; }
+}
