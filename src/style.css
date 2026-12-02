@@ -78,3 +78,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .short-deck .law { font-size: 23px; padding: 0; white-space: pre-wrap; }
 .short-deck .proof pre { font-size: 21px; }
 .short-deck .caption { font-size: 23px; }
+/* Shiki emits inline tokens. Keep them inline under Reveal's code rules. */
+.reveal .shiki code .line { display: inline; }
+.short-deck .diagram { height: 220px; }
+.short-deck .branch-code { padding: 0; }
+.short-deck .branch-code pre { font-size: 20px; line-height: 1.25; }
+.short-deck .branch-code .code-label { display: none; }

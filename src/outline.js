@@ -9,6 +9,7 @@ export function parseOutline(source, expectedFrames = 8) {
     if (!notes) throw new Error(`Frame ${number} has no spoken text`);
     frames.set(Number(number), {
       title,
+      languages: [...body.matchAll(/```([^\n]*)\n([\s\S]*?)```/g)].map(block => block[1].trim()),
       codes: [...body.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((block) => block[1].trimEnd()),
       notes: marked.parse(notes.trim()),
     });

@@ -2,8 +2,8 @@
 
 An incremental reveal.js presentation for programmers new to formal verification.
 The default eight-slide talk follows a sorting function through a reference, a
-specification, and a checked square. Composing it with `maybeHead` builds
-`greatest` and its proof. Planned duration: 4:40 plus 20 seconds spare; rehearse
+specification, and a checked square. A conditional combinator combines
+insertion-sort and merge-sort squares to build the original adaptive sort. Planned duration: 4:40 plus 20 seconds spare; rehearse
 to confirm the pacing. Slides use plain styling and no animated transitions.
 
 ## Run the presentation
@@ -25,8 +25,8 @@ dependency changes refresh the environment. If you do not use direnv, run
 `nix develop` first and then `pnpm dev`. See [development details](DEVELOPMENT.md).
 
 The preserved longer opening is at **http://127.0.0.1:5173/?extended=1**.
-It retains the earlier ascending-sort example; the short talk uses descending
-order so the head is greatest.
+It retains the earlier ascending-sort example and mixed pseudocode. The current
+short talk uses highlighted Lean and descending stable sorting.
 
 ## Present
 
@@ -76,8 +76,30 @@ The deck reads its code examples and speaker notes from the outline. Changes to
 projected prose or reveal order also belong in `src/slides.js`. Vite reloads the
 presentation while `pnpm dev` is running.
 
-The short deck uses illustrative pseudocode and assumes supplied primitive proofs.
-It does not claim to have verified the dispatcher shown at the start.
+The short deck's Lean blocks are exact excerpts from [examples/Slides.lean](examples/Slides.lean).
+The companion includes executable insertion sort, merge sort, and bubble sort,
+and proves the conditional combinator and the dispatcher law **given** component
+correctness proofs. It does not prove the sorting algorithms correct or establish
+the specification's existence and uniqueness. These are explicit parameters;
+there are no admitted proofs. The mathematical specification is labelled as such.
+The list-backed array wrappers demonstrate semantics, not a performance result.
+
+The example specializes conaled's [Square and copair construction](../conaled/Squares.lean):
+representation maps are fixed to array-to-list and both branches share one spec.
+It is a teaching implementation, not conaled's general API. Lean syntax uses
+capitalized type parameters and parenthesized arguments, with Lean's required
+space before each argument. Highlighting uses [Shiki's Lean grammar](https://shiki.style/languages)
+with a locally bundled light theme.
+
+Check the displayed snippets and their companion proof with the pinned Lean toolchain:
+
+```sh
+direnv exec . nix shell --inputs-from . nixpkgs#elan --command pnpm check:lean
+```
+
+With Lean already on PATH, use `pnpm check:lean`. Alternatively set `LEAN` to its
+executable path. The check rejects warnings, including admitted proofs, and
+fails if a projected Lean block differs from its checked source.
 The extended Lean examples illustrate unfinished proofs. `sorry` is explicitly marked;
 this presentation is not a verified implementation of the sorting algorithms.
 

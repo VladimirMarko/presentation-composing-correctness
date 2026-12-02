@@ -13,7 +13,9 @@ test('the short deck advances without animation and keeps speech off the project
   await page.keyboard.press('Space');
   await expect(page.locator('section.present')).toHaveAttribute('id', 'reference');
   await page.evaluate(() => window.Reveal.slide(7));
-  await expect(page.locator('section.present')).toContainText('compose(maybeHeadSquare, sort)');
+  await expect(page.locator('section.present')).toContainText('choose (sortSpec)');
+  const colors = await page.locator('#review .shiki span[style]').evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).color))]);
+  expect(colors.length, 'Lean keywords and identifiers should have distinct colors').toBeGreaterThan(1);
   expect(errors).toEqual([]);
 });
 

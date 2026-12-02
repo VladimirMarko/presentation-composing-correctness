@@ -8,14 +8,16 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "playwright test",
-    "export:pdf": "pnpm build && node scripts/export-pdf.mjs"
+    "export:pdf": "pnpm build && node scripts/export-pdf.mjs",
+    "check:lean": "node scripts/check-lean.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "marked": "^18.4.0",
-    "reveal.js": "^6.0.2"
+    "reveal.js": "^6.0.2",
+    "shiki": "^4.6.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

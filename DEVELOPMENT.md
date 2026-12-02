@@ -57,6 +57,9 @@ the shell hook installs the locked versions without updating the lock file.
 ## Verification by change
 
 - Prose-only changes: inspect the affected text and links.
+- Lean examples: run `pnpm check:lean` with the pinned `lean-toolchain` (see README).
+  This checks exact projected snippets and the conditional theorem; the component
+  sorting proofs remain explicit assumptions.
 - Outline code, renderer, or layout changes: run `pnpm test` and `pnpm build`,
   then visually inspect the affected slides.
 - PDF export changes: also run `pnpm export:pdf` and inspect the affected pages.

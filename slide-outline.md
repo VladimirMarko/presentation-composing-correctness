@@ -1,76 +1,74 @@
 # Composing correctness in five minutes
 
-Eight static slides. Estimated pacing: 4:40, with 20 seconds spare; rehearse to
-confirm. The longer opening remains in `extended-outline.md` and `?extended=1`.
-All code in this short talk is illustrative pseudocode, not a checked implementation.
+Eight static slides. Estimated pacing: 4:40 plus 20 seconds spare; rehearse to
+confirm. Lean blocks are checked in examples/Slides.lean. Mathematical text is
+labelled separately. Primitive sorting proofs and specification existence are
+explicit inputs, not proved here. The archived longer opening is unchanged.
 
 ## 1. Is this sorting function correct?
 
 Target: 0:00–0:25.
 
-```text
-customSort(xs: List<T>, key: T → Int): List<T> {
-  if (length(xs) < 16) return insertionSort(xs, key);
-  if (looksNearlySorted(xs, key)) return repairRuns(xs, key);
-  return mergeRuns(splitAndSort(xs, key), key);
-}
+```lean
+def customSort (key : T → Int) (xs : Array T) : Array T :=
+  if xs.size < 16 then
+    insertionSort (key) (xs)
+  else
+    mergeSort (key) (xs)
 ```
 
 **Say**
 
-We want stronger assurance than passing tests. Imagine reviewing this sorting
-function from a colleague or an agent. Someone tried to be clever. Does it even
-sort correctly? Correct with respect to what?
+We want stronger assurance than passing tests. Imagine reviewing this function.
+It uses insertion sort for small inputs and merge sort otherwise. That is a real
+strategy; sixteen is an illustrative threshold, not a measured optimum.
 
-Think of tasks with an integer priority. Fix the element type T and the key
-function now; from the next slide, we omit the repeated key argument everywhere.
-We want highest priority first.
+T is the type of our records. The key function gives each record an integer
+priority. We want descending order. Lean spells a call with a space and
+parentheses, and uses := for a definition. Is this function correct?
 
 ## 2. Start with a reference implementation
 
 Target: 0:25–0:50.
 
-```text
-bubbleSort(xs) {
-  ys = copy(xs);
-  for (end = length(ys) - 1; end > 0; end--) {
-    for (i = 0; i < end; i++) {
-      if (key(ys[i]) < key(ys[i + 1])) swap(ys, i, i + 1);
-    }
-  }
-  return ys;
-}
+```lean
+def bubbleSort [Inhabited T] (key : T → Int)
+    (xs : Array T) : Array T := Id.run do
+  let mut ys := xs
+  for pass in [0:xs.size] do
+    for i in [0:xs.size - 1 - pass] do
+      if key (ys[i]!) < key (ys[i + 1]!) then
+        ys := ys.swapIfInBounds (i) (i + 1)
+  return ys
 ```
 
 **Say**
 
-We could compare it with a reference implementation: bubble sort. This copies
-the input and swaps adjacent values into descending order. Equal keys stay in
-input order. It is simpler, although the loops still take some thought.
-We want our custom function to produce exactly the same result, for every input.
+Correct with respect to what? We could compare it with bubble sort. This is
+actual Lean: mutable local storage and two loops. Swap adjacent values whenever
+the next priority is higher. Equal priorities stay in input order.
+
+The exclamation marks mean checked indexing that can panic if out of bounds;
+these loop bounds keep both indices valid. We still owe a correctness argument.
 
 ## 3. Make the compiler check the claim
 
 Target: 0:50–1:25.
 
-```text
-customSort = bubbleSort
-```
-
-```text
-agreement: Proof(customSort = bubbleSort)
+```lean
+variable (agreement : customSort (key) = bubbleSort (key))
 ```
 
 **Say**
 
-We could write this equation in a comment and put tests underneath. Tests can
-find counterexamples, but testing selected inputs does not prove the equation
-for all inputs. We need a language such as Lean or Agda where this claim can
-have a compiler-checked proof.
+We want equality for every input, not only the inputs we happened to test.
+In Lean, a proposition can be the type of a proof. Agreement here names the
+required proof that the two functions are equal.
 
-There is no general algorithm that decides arbitrary program equivalence.
-We supply evidence and the checker verifies it. This declaration shows the
-proof we owe; it is not itself a proof. Our custom implementation might fail it.
+This variable declaration is an assumption, not a proof we have supplied. Lean
+does not decide arbitrary program equivalence. We must construct evidence,
+and the compiler checks it. If our custom implementation is wrong, we cannot
+supply a sound proof of this claim.
 
 ## 4. Replace the reference with a specification
 
@@ -83,113 +81,109 @@ sortSpec(xs) = the unique ys such that:
   equal-key values retain their input order.
 ```
 
-```text
-customSort = sortSpec
-```
-
 **Say**
 
-We still have to justify bubble sort. Since proofs already require logic, use
-that logic to say what sorting means directly: preserve the values, put higher
-keys first, and preserve input order for ties.
+We still have to justify bubble sort. Since we already need logic, describe
+sorting directly: preserve the records, order their keys, and preserve input
+order for ties. Without that last requirement, two tasks with equal priority
+could appear in either order.
 
-Without the last clause, two different tasks with the same priority could appear
-in either order. With it, there is one specified result. Existence and uniqueness
-need justification too. This is a mathematical specification, not another loop
-to inspect. We now owe a proof against this specification.
+This is a mathematical definition, not executable Lean. Existence and uniqueness
+need justification. Fix the key from here on; sortSpec and the component squares
+all refer to that same key. The specification uses lists, so it need not mention
+array indexing or swapping.
 
-## 5. Different representations give us a square
+## 5. Connect implementation and specification
 
 Target: 2:05–2:45.
 
 ```text
-toList(customSort(xs)) = sortSpec(toList(xs))
+(customSort (key) (xs)).toList = sortSpec (xs.toList)
 ```
 
 **Say**
 
-An optimized implementation might use arrays while the specification uses lists.
-The functions no longer have the same type, so plain equality will not do.
-The vertical arrows translate representations.
+Our implementation uses arrays and our specification uses lists. The vertical
+arrows translate between those representations. Go across and down: run the
+array algorithm, then read the result as a list. Go down and across: read the
+input as a list, then apply the specification.
 
-Go across and then down: sort the array and read it as a list. Go down and then
-across: read the input as a list and apply the specification. The results must
-agree for every input. That is all a commutative square means.
+Those routes must agree for every input. That is a commutative square. We have
+written the obligation for the whole dispatcher. To establish it, we will
+build from checked squares for its two components.
 
-From here, customSort names an array implementation. We require its proof;
-we have not proved the earlier dispatcher correct.
-
-## 6. Package the square and its proof
+## 6. Package each component with its proof
 
 Target: 2:45–3:15.
 
-```text
-sort = checkedSquare({
-  impl: customSort,  spec: sortSpec,
-  inputView: toList, outputView: toList,
-  proof: sortCorrect
-})
+```lean
+structure SortSquare (sortSpec : List T → List T) where
+  impl : Array T → Array T
+  proof : ∀ xs, (impl (xs)).toList = sortSpec (xs.toList)
 ```
 
 **Say**
 
-Package the implementation, specification, representation maps, and evidence of
-this law together. The constructor checks that the proof has the required type.
-Here sortCorrect is a required proof, not a placeholder that earns correctness.
+This is a small Lean data structure. The specification is a parameter of its
+type; the fields hold the implementation and its proof. Both component packages
+have the type SortSquare sortSpec, so they promise exactly the same result.
 
-This is one small building block. The interface exposes everything needed to
-combine it with another checked block. The same structure works for arbitrary
-input and output types, not only sorting.
+The proof field states the square's law for every input. We must supply the
+insertion-sort proof and the merge-sort proof. These are the local obligations.
+This sorting-specific interface keeps the example small; conaled uses general
+representation maps and input and output types.
 
-## 7. Compose sort with maybeHead
+## 7. Choose between two checked squares
 
 Target: 3:15–4:10.
 
-```text
-toList(customSort(xs)) = sortSpec(toList(xs))
-maybeHead(ys) = maybeHeadSpec(toList(ys))
-```
-
-```text
-maybeHead(customSort(xs))
-  = maybeHeadSpec(toList(customSort(xs)))  // head proof
-  = maybeHeadSpec(sortSpec(toList(xs)))   // sort proof
+```lean
+def choose (test : Array T → Bool)
+    (left right : SortSquare sortSpec) : SortSquare sortSpec where
+  impl := fun xs =>
+    if test (xs) then left.impl (xs) else right.impl (xs)
+  proof := by
+    intro xs
+    by_cases h : test (xs) = true
+    · simpa [h] using left.proof (xs)
+    · simpa [h] using right.proof (xs)
 ```
 
 **Say**
 
-Now add a checked maybeHead: return the first element, or None if empty. Its
-specification does the same for lists. Both return the same optional value type,
-so that last vertical arrow is identity: leave the result unchanged.
+The combinator receives a test and two checked squares with the same specification.
+Its implementation chooses a branch. Its proof makes the same case split:
+if the test is true, use the left proof; otherwise use the right proof.
 
-Call this second package maybeHeadSquare. The squares share the same middle
-representation map, so they fit together.
-The outer program sorts and then takes the head. The outer specification does
-the same on lists.
+The two dots mark the cases. The last lines tell Lean to simplify the chosen
+branch and use its existing proof. There is no new sorting argument here.
 
-Its proof is two substitutions. Apply the head proof to the sorted array.
-Then use the sort proof inside maybeHeadSpec. These are exactly the two local
-laws we already supplied. Composition constructs the proof of the outer square.
+This is conditional composition, not sequential execution of both algorithms.
+Because either branch satisfies the same specification, the size test can
+change without changing the promised result. The combinator itself is proved
+once and can be reused.
 
-## 8. Build greatest from the checked pieces
+## 8. Build customSort and its proof together
 
 Target: 4:10–4:40.
 
-```text
-greatest = compose(maybeHeadSquare, sort)
+```lean
+def verifiedSort : SortSquare sortSpec :=
+  choose (sortSpec) (fun xs => xs.size < 16) (insertionSquare) (mergeSquare)
 ```
 
 ```text
-greatest.impl(xs) = greatest.spec(toList(xs))
+(verifiedSort.impl (xs)).toList = sortSpec (xs.toList)
 ```
 
 **Say**
 
-The combinator returns a new package: implementation, specification, and proof.
-For this example it returns None for empty input, otherwise the earliest input
-value with the greatest key. It need not be the fastest way to find that value.
+Supply the size test and the two component squares. The result packages our
+adaptive implementation with its correctness proof. The checked companion file
+shows that this gives the original customSort law, assuming the component proofs.
 
-This is the bottom-up approach behind Felix and conaled: prove the small pieces,
-then use combinators that build larger programs and their correctness proofs
-together. Functions compose; these proof-carrying squares compose too. The
-result is correctness with respect to the specification we actually wrote.
+That is the bottom-up approach behind Felix and conaled: construct larger
+programs using combinators that also construct their proofs. Conaled's general
+case-split operation is called copair; this example specializes the idea to two
+implementations of one specification. Correctness remains relative to the
+specification we actually wrote.
