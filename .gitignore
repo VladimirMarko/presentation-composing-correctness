@@ -1,0 +1,6 @@
+/.direnv/
+/node_modules/
+/.pnpm-store/
+/dist/
+/result
+/result-*
