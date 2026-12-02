@@ -1,6 +1,6 @@
 # Composing correctness: opening script
 
-An incremental talk script, through the introduction of the specification. **Screen** describes the visible reveal; **Say** is suggested spoken text. Keep diagram positions fixed between reveals. The fuller [draft](README.md) remains handout material. Later composition material is deferred to the continuation.
+An incremental talk script, through the introduction of the specification. **Screen** describes the visible reveal; **Say** is suggested spoken text. Keep diagram positions fixed between reveals. Place laws below diagrams, outside the arrows. The fuller [draft](README.md) remains handout material. Later composition material is deferred to the continuation.
 
 The initial language is familiar pseudocode. Lean excerpts are marked separately; they assume the named sorting implementations have been translated into Lean. They are not a standalone verified development. In particular, `sorry` deliberately leaves a proof unfinished.
 
@@ -174,14 +174,16 @@ Maybe we can read it carefully and convince ourselves. Let's use it as our refer
 
 **Screen**
 
-Return to the same two arrows. Add the equation between them:
+Return to the same two arrows. Add the equation below the diagram:
 
 ```text
 List<T> ─── customSort ───▶ List<T>
 
-       customSort = bubbleSort
-
 List<T> ─── bubbleSort ───▶ List<T>
+```
+
+```text
+customSort = bubbleSort
 ```
 
 **Say**
@@ -206,9 +208,11 @@ bubbleSort: List<T> → List<T>       reference: A → B
 ```text
 A ───── custom ─────▶ B
 
-   custom = reference
-
 A ──── reference ───▶ B
+```
+
+```text
+custom = reference
 ```
 
 **Say**
