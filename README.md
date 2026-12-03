@@ -1,9 +1,11 @@
 # Composing correctness
 
-An incremental reveal.js presentation for programmers new to formal verification.
-The default eight-slide talk follows a sorting function through a reference, a
+A fifteen-minute reveal.js presentation for programmers new to formal verification.
+The introduction covers code review, type signatures, and the limits of tests.
+Separate slides give the specification, representation, and composition room to read.
+The default seventeen-slide talk follows a sorting function through a reference, a
 specification, and a checked square. Sequential composition combines the sorting square with
-`maybeHead` to return the first record with greatest key, or `none` for empty input. Planned duration: 4:40 plus 20 seconds spare; rehearse
+`maybeHead` to return the first record with greatest key, or `none` for empty input. Planned duration: 14:30 plus 30 seconds for a question or pacing variation; rehearse
 to confirm the pacing. Slides use plain styling and no animated transitions.
 
 ## Run the presentation
@@ -26,7 +28,7 @@ dependency changes refresh the environment. If you do not use direnv, run
 
 The preserved longer opening is at **http://127.0.0.1:5173/?extended=1**.
 It retains the earlier ascending-sort example and mixed pseudocode. The current
-short talk uses highlighted Lean and descending stable sorting.
+main talk uses highlighted Lean and descending stable sorting.
 
 ## Present
 
@@ -66,7 +68,7 @@ direnv exec . pnpm export:pdf
 - `dist/slides.pdf` preserves incremental reveal steps.
 - `dist/slides-complete.pdf` shows each slide with all its reveals visible.
 
-The default talk has no fragments, so both exports contain the same eight slides.
+The default talk has no fragments, so both exports contain the same seventeen slides.
 These are slide PDFs. The separate prose handout is [handout.md](handout.md).
 PDF export uses Chromium, supplied by the Nix shell on Linux. On macOS, install
 Playwright's browser once with `pnpm exec playwright install chromium`.
@@ -86,7 +88,7 @@ The deck reads its code examples and speaker notes from the outline. Changes to
 projected prose or reveal order also belong in `src/slides.js`. Vite reloads the
 presentation while `pnpm dev` is running.
 
-The short deck’s Lean blocks are exact excerpts from [examples/Slides.lean](examples/Slides.lean)
+The main deck’s Lean blocks are exact excerpts from [examples/Slides.lean](examples/Slides.lean)
 and the isolated [reference-proof exercise](examples/ReferenceExercise.lean).
 The companion includes executable insertion sort, merge sort, and bubble sort.
 It proves sequential square composition and the `maybeHead` square. The resulting
@@ -109,7 +111,8 @@ implementation, specification, and their commuting proof. A natural-number
 increment example sits beside these generic structures on the slide.
 Sorting then instantiates them with array-to-list representations.
 
-The last two slides compose sorting with `maybeHead`. Callers use the checked
+The closing sequence composes sorting with `maybeHead`, shows the executable
+implementation, and ends with three takeaways. Callers use the checked
 interfaces without inspecting proof bodies. The companion's `compose_spec` and
 `compose_impl` laws establish the resulting fields; `Square A B` alone would
 not determine those fields. The complete composition proof stays in

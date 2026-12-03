@@ -9,7 +9,7 @@ import { renderSlides } from './slides.js';
 
 const query = new URLSearchParams(location.search);
 const extended = query.get('extended') === '1';
-const frames = parseOutline(extended ? extendedOutline : outline, extended ? 21 : 8);
+const frames = parseOutline(extended ? extendedOutline : outline, extended ? 21 : 17);
 document.querySelector('.slides').innerHTML = (extended ? renderExtendedSlides : renderSlides)(frames);
 const deck = new Reveal({
   width: 1280,

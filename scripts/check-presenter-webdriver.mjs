@@ -49,12 +49,12 @@ try {
   await click('#current-slide');
   await key('\uE014'); // ArrowRight, while focused in the current preview.
   await wait("return document.querySelector('.notes-content').textContent.includes('Correct with respect to what?')");
-  assert.equal(await evaluate('return document.querySelector("#upcoming-slide h2").textContent'), 'State the claim in Lean');
+  assert.equal(await evaluate('return document.querySelector("#upcoming-slide h2").textContent'), 'An optimized sorting function?');
   await call('/window', 'POST', { handle: main });
   assert.equal(await evaluate('return window.Reveal.getIndices().h'), 1);
   await key('\uE014');
   await call('/window', 'POST', { handle: presenter });
-  await wait("return document.querySelector('#current-slide h2').textContent === 'State the claim in Lean'");
+  await wait("return document.querySelector('#current-slide h2').textContent === 'An optimized sorting function?'");
   await click('#toggle-previews');
   assert.equal(await evaluate('return document.querySelector("#previews").hidden'), true);
   await key('\uE012'); // ArrowLeft, with preview panel hidden.
@@ -72,7 +72,7 @@ try {
   await wait('return !!window.Reveal?.isReady()');
   await key('\uE014');
   await call('/window', 'POST', { handle: presenter });
-  await wait("return document.querySelector('#current-slide h2').textContent === 'State the claim in Lean'");
+  await wait("return document.querySelector('#current-slide h2').textContent === 'An optimized sorting function?'");
   await click('#close');
   let remaining;
   for (let i = 0; i < 30; i++) {

@@ -1,25 +1,28 @@
 import { test, expect } from '@playwright/test';
 
-test('the short deck advances without animation and keeps speech off the projector', async ({ page }) => {
+test('the main deck advances without animation and keeps speech off the projector', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await page.waitForFunction(() => window.Reveal?.isReady());
-  await expect(page.locator('section.present')).toHaveAttribute('id', 'review');
-  await expect(page.locator('#review aside.notes')).not.toBeVisible();
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'introduction');
+  await expect(page.locator('#introduction aside.notes')).not.toBeVisible();
   expect(await page.evaluate(() => window.Reveal.getConfig().autoAnimate)).toBe(false);
   expect(await page.evaluate(() => window.Reveal.getConfig().transition)).toBe('none');
   await expect(page.locator('.fragment')).toHaveCount(0);
   await page.keyboard.press('Space');
-  await expect(page.locator('section.present')).toHaveAttribute('id', 'reference');
-  await page.evaluate(() => window.Reveal.slide(7));
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'review');
+  await page.evaluate(() => window.Reveal.slide(14));
   await expect(page.locator('section.present')).toContainText('compose (maybeHeadSquare) (sortSquare (key))');
-  const colors = await page.locator('#review .shiki span[style]').evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).color))]);
+  const colors = await page.locator('#implementation .shiki span[style]').evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).color))]);
   expect(colors.length, 'Lean keywords and identifiers should have distinct colors').toBeGreaterThan(1);
+  await page.evaluate(() => window.Reveal.slide(16));
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'conclusion');
+  await expect(page.locator('section.present')).toContainText('Compose small squares');
   expect(errors).toEqual([]);
 });
 
-for (const [route, frameCount] of [['/', 8], ['/?extended=1', 21]]) {
+for (const [route, frameCount] of [['/', 17], ['/?extended=1', 21]]) {
 test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) => {
   const external = [];
   page.on('request', (request) => {
@@ -94,7 +97,7 @@ test('presenter slide navigation updates the main window and notes', async ({ pa
   await expect(presenter.getByText('We want stronger assurance', { exact: false })).toBeVisible();
   await presenter.locator('#current-slide').click();
   await presenter.keyboard.press('ArrowRight');
-  await expect(page.locator('section.present')).toHaveAttribute('id', 'reference', {timeout:3000});
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'review', {timeout:3000});
   await expect(presenter.getByText('Correct with respect to what?', { exact: false })).toBeVisible();
 });
 
@@ -135,7 +138,7 @@ test('presenter timer waits for Start and has an explicit close control', async 
   await presenter.keyboard.press('ArrowRight');
   await expect(presenter.locator('.notes-content')).toContainText('Correct with respect to what?');
   await presenter.getByRole('button', {name:'Show previews', exact:true}).click();
-  await expect(presenter.locator('#upcoming-slide h2')).toHaveText('State the claim in Lean');
+  await expect(presenter.locator('#upcoming-slide h2')).toHaveText('An optimized sorting function?');
   const closed = presenter.waitForEvent('close');
   await presenter.getByRole('button', {name:'Close presenter', exact:true}).click();
   await closed;
