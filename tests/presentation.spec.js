@@ -12,17 +12,17 @@ test('the main deck advances without animation and keeps speech off the projecto
   await expect(page.locator('.fragment')).toHaveCount(0);
   await page.keyboard.press('Space');
   await expect(page.locator('section.present')).toHaveAttribute('id', 'review');
-  await page.evaluate(() => window.Reveal.slide(14));
+  await page.evaluate(() => window.Reveal.slide(16));
   await expect(page.locator('section.present')).toContainText('compose (maybeHeadSquare) (sortSquare (key))');
   const colors = await page.locator('#implementation .shiki span[style]').evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).color))]);
   expect(colors.length, 'Lean keywords and identifiers should have distinct colors').toBeGreaterThan(1);
-  await page.evaluate(() => window.Reveal.slide(16));
+  await page.evaluate(() => window.Reveal.slide(18));
   await expect(page.locator('section.present')).toHaveAttribute('id', 'conclusion');
   await expect(page.locator('section.present')).toContainText('Compose small squares');
   expect(errors).toEqual([]);
 });
 
-for (const [route, frameCount] of [['/', 17], ['/?extended=1', 21]]) {
+for (const [route, frameCount] of [['/', 19], ['/?extended=1', 21]]) {
 test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) => {
   const external = [];
   page.on('request', (request) => {

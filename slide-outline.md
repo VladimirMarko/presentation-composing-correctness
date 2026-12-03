@@ -1,12 +1,12 @@
-# Composing correctness in fifteen minutes
+# Correctness that composes in fifteen minutes
 
-Seventeen static slides. Planned delivery: 14:30 plus 30 seconds for a question or
+Nineteen static slides. Planned delivery: 14:30 plus 30 seconds for a question or
 pacing variation; rehearse to confirm. Pause to read and trace the code and diagrams.
 Lean blocks match checked companion excerpts. Only the labelled reference exercise
 contains a sorry; sorting correctness and specification existence remain explicit
 assumptions. The archived extended opening is unchanged.
 
-## 1. Composing correctness
+## 1. Correctness that composes
 
 Target: 0:00–1:00.
 
@@ -52,9 +52,9 @@ def customSort (key : T → Int) (xs : Array T) : Array T :=
 
 **Say**
 
-For small arrays, use insertion sort; otherwise, use merge sort. This is a real
-dispatch strategy. The threshold sixteen is illustrative, not a measured optimum.
-Our companion uses list-backed wrappers, so we are not claiming an array speedup.
+For small arrays, use insertion sort; otherwise, use merge sort. To justify
+customSort, we need the correctness of both algorithms and the fact that both
+branches satisfy the same contract.
 
 Set performance aside. Do both branches return the right answer?
 Read the if and the two calls. Lean writes function arguments with a space
@@ -63,7 +63,7 @@ whole language to follow this example.
 
 ## 4. A type checks the shape of the answer
 
-Target: 2:15–3:00.
+Target: 2:15–2:35.
 
 ```lean
 #check (customSort : (T → Int) → Array T → Array T)
@@ -72,17 +72,36 @@ Target: 2:15–3:00.
 **Say**
 
 Hide the body and look at the type. Given an integer key function and an array
-of records, the result is another array of the same record type.
+of records, the result is another array of the same record type. Take a moment
+to read the signature. What does it actually promise?
 
-That excludes some mistakes, but a function that returns the input unchanged
-has this type. So does one that always returns an empty array, or duplicates
-the first record. None of those is the sorting behavior we intended.
+## 5. These definitions have the same type
 
-A checked type already gives us a machine-checked property. We need a stronger
-property than this particular type expresses. Pause for the audience to identify
-what is missing: order, preservation of records, and the treatment of ties.
+Target: 2:35–3:00.
 
-## 5. Tests give examples; we need a general claim
+```lean
+def customSort (key : T → Int) (xs : Array T) : Array T :=
+  #[]
+```
+
+```lean
+def customSort (key : T → Int) (xs : Array T) : Array T :=
+  xs
+```
+
+```lean
+def customSort (key : T → Int) (xs : Array T) : Array T :=
+  xs ++ xs
+```
+
+**Say**
+
+These are three alternative definitions, not three sorting algorithms. The first
+returns an empty array, the second returns the input unchanged, and the third
+duplicates every record. Lean accepts each at this type. We need to specify more
+than the types of the input and output.
+
+## 6. Tests give examples; we need a general claim
 
 Target: 3:00–3:45.
 
@@ -92,15 +111,25 @@ Tests can expose mistakes. We should use them, including boundary cases such as
 empty arrays, duplicate keys, and the branch threshold. But a selection of
 passing examples does not establish an equation for every possible input.
 
-Dijkstra's observation motivates the next step. We want a universal claim, and
+Dijkstra wrote this in 1969. His observation motivates the next step. We want a universal claim, and
 a proof the checker can inspect. This complements testing; it does not establish
 that we chose the right requirements or modeled every part of a deployed system.
 
 Source: [E. W. Dijkstra, Notes on Structured Programming, EWD249, p. 7](https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD249/EWD249.html).
 
-## 6. Start with a reference implementation
+## 7. Bubble sort should be simple, right?
 
-Target: 3:45–4:45.
+Target: 3:45–4:00.
+
+**Say**
+
+Maybe we can compare our function with a reference that is easy to understand.
+Bubble sort is just two loops and some swaps, right? Leave its body blurred for
+a moment, then reveal it on the next slide.
+
+## 8. Start with a reference implementation
+
+Target: 4:00–4:45.
 
 ```lean
 def bubbleSort [Inhabited T] (key : T → Int)
@@ -127,7 +156,7 @@ keep both indices valid. We are not going to prove these loops during the talk.
 The reference gives us a precise comparison, but it has not removed the need
 for a correctness argument.
 
-## 7. State the claim; supply its proof
+## 9. State the claim; supply its proof
 
 Target: 4:45–5:45.
 
@@ -158,7 +187,7 @@ checks the proof. Defining the claim alone establishes nothing.
 Now we have two obligations: show agreement with bubble sort, and justify
 bubble sort itself. Can we describe the desired result more directly?
 
-## 8. What exactly should sorting mean?
+## 10. What exactly should sorting mean?
 
 Target: 5:45–6:35.
 
@@ -175,7 +204,7 @@ This is why writing the contract matters. Unstable sorting and stable sorting
 are different promises. We choose stable sorting for this example so that the
 entire output list is uniquely determined. The key remains an explicit argument.
 
-## 9. One specification, written in Lean
+## 11. One specification, written in Lean
 
 Target: 6:35–7:25.
 
@@ -201,7 +230,7 @@ Noncomputable means this definition supplies no executable sorting procedure.
 It describes the answer we want. A computable implementation can satisfy this
 specification without evaluating the specification at runtime.
 
-## 10. Two representations, one correctness law
+## 12. Two representations, one correctness law
 
 Target: 7:25–8:35.
 
@@ -229,7 +258,7 @@ apply the right-hand function first. Key is explicit on both sorting arrows.
 This is the correctness claim we want. The picture records the implementations,
 representations, and comparison in one place; it does not prove the claim by itself.
 
-## 11. Package the proof behind an interface
+## 13. Package the proof behind an interface
 
 Target: 8:35–9:45.
 
@@ -267,7 +296,7 @@ implementation. This is an ordinary software interface idea applied to proofs.
 These labels describe one comparison. In a longer chain, the lower function of
 one square can be the upper function of another; they are not permanent roles.
 
-## 12. Our sorting square
+## 14. Our sorting square
 
 Target: 9:45–10:40.
 
@@ -300,7 +329,7 @@ We have packaged the obligation, not made it disappear. SortCorrect is an
 explicit input in the companion; the sorting algorithm has not been proved
 here. Once supplied, later composition uses its type without inspecting its body.
 
-## 13. Add one small operation
+## 15. Add one small operation
 
 Target: 10:40–11:25.
 
@@ -322,7 +351,7 @@ The head square and its proof are checked in the companion. The new operation
 is small enough to understand independently. We now have the pieces needed to
 sort and then select the first record.
 
-## 14. Compose squares, including their proofs
+## 16. Compose squares, including their proofs
 
 Target: 11:25–12:25.
 
@@ -345,7 +374,7 @@ the outer commuting proof from the two existing proofs. We do not ask every
 caller to reproduce that argument. Point to the matching middle vertical arrow,
 then trace the outside of the combined diagram.
 
-## 15. The result is another checked square
+## 17. The result is another checked square
 
 Target: 12:25–13:10.
 
@@ -367,7 +396,7 @@ it is a small example of reusing already specified behavior.
 The output is ready for another composition. Given checked pieces, the larger
 correctness argument is assembled along with the larger program.
 
-## 16. Run the implementation
+## 18. Run the implementation
 
 Target: 13:10–13:50.
 
@@ -390,7 +419,7 @@ This slide shows the result of extraction explicitly. It does not claim that
 Lean automatically compiles any projection from a noncomputable package.
 More general extraction machinery is a separate library question.
 
-## 17. Conclusion: compose the program and its proof
+## 19. Conclusion: compose the program and its proof
 
 Target: 13:50–14:30.
 

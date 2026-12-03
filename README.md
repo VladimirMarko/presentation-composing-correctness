@@ -1,9 +1,9 @@
-# Composing correctness
+# Correctness that composes
 
 A fifteen-minute reveal.js presentation for programmers new to formal verification.
 The introduction covers code review, type signatures, and the limits of tests.
 Separate slides give the specification, representation, and composition room to read.
-The default seventeen-slide talk follows a sorting function through a reference, a
+The default nineteen-slide talk follows a sorting function through a reference, a
 specification, and a checked square. Sequential composition combines the sorting square with
 `maybeHead` to return the first record with greatest key, or `none` for empty input. Planned duration: 14:30 plus 30 seconds for a question or pacing variation; rehearse
 to confirm the pacing. Slides use plain styling and no animated transitions.
@@ -68,7 +68,7 @@ direnv exec . pnpm export:pdf
 - `dist/slides.pdf` preserves incremental reveal steps.
 - `dist/slides-complete.pdf` shows each slide with all its reveals visible.
 
-The default talk has no fragments, so both exports contain the same seventeen slides.
+The default talk has no fragments, so both exports contain the same nineteen slides.
 These are slide PDFs. The separate prose handout is [handout.md](handout.md).
 PDF export uses Chromium, supplied by the Nix shell on Linux. On macOS, install
 Playwright's browser once with `pnpm exec playwright install chromium`.

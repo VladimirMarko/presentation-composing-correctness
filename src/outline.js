@@ -1,7 +1,7 @@
 import { marked } from 'marked';
 
 // Keep code and speaker notes in the script so edits reach the live deck.
-export function parseOutline(source, expectedFrames = 17) {
+export function parseOutline(source, expectedFrames = 19) {
   const frames = new Map();
   for (const match of source.matchAll(/^## (\d+)\. (.+)\n([\s\S]*?)(?=^## \d+\.|$(?![\s\S]))/gm)) {
     const [, number, title, body] = match;

@@ -5,9 +5,9 @@ import Slides
 namespace Presentation
 variable {T : Type} [Inhabited T]
 
--- BEGIN 7-1
+-- BEGIN 9-1
 theorem customSort_agrees (key : T → Int) : AgreesWithReference (key) := by
   sorry
--- END 7-1
+-- END 9-1
 
 end Presentation

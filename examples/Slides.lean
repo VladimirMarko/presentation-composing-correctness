@@ -32,7 +32,31 @@ def customSort (key : T → Int) (xs : Array T) : Array T :=
 #check (customSort : (T → Int) → Array T → Array T)
 -- END 4-0
 
--- BEGIN 6-0
+namespace Counterexample0
+set_option linter.unusedVariables false in
+-- BEGIN 5-0
+def customSort (key : T → Int) (xs : Array T) : Array T :=
+  #[]
+-- END 5-0
+end Counterexample0
+
+namespace Counterexample1
+set_option linter.unusedVariables false in
+-- BEGIN 5-1
+def customSort (key : T → Int) (xs : Array T) : Array T :=
+  xs
+-- END 5-1
+end Counterexample1
+
+namespace Counterexample2
+set_option linter.unusedVariables false in
+-- BEGIN 5-2
+def customSort (key : T → Int) (xs : Array T) : Array T :=
+  xs ++ xs
+-- END 5-2
+end Counterexample2
+
+-- BEGIN 8-0
 def bubbleSort [Inhabited T] (key : T → Int)
     (xs : Array T) : Array T := Id.run do
   let mut ys := xs
@@ -41,18 +65,18 @@ def bubbleSort [Inhabited T] (key : T → Int)
       if key (ys[i]!) < key (ys[i + 1]!) then
         ys := ys.swapIfInBounds (i) (i + 1)
   return ys
--- END 6-0
+-- END 8-0
 
 -- A named proposition; defining it supplies no proof of its truth.
 section Reference
 variable [Inhabited T]
--- BEGIN 7-0
+-- BEGIN 9-0
 def AgreesWithReference (key : T → Int) : Prop :=
   customSort (key) = bubbleSort (key)
--- END 7-0
+-- END 9-0
 end Reference
 
--- Formal counterpart of the mathematical requirements on slide 9.
+-- Formal counterpart of the mathematical requirements on slide 11.
 def sameValues (xs ys : List T) : Prop := xs.Perm (ys)
 
 def descending (key : T → Int) (ys : List T) : Prop :=
@@ -75,19 +99,19 @@ section Specification
 variable [∀ (key : T → Int) (xs : List T), UniqueSolution
   (fun ys => sameValues (xs) (ys) ∧ descending (key) (ys) ∧ stable (key) (xs) (ys))]
 
--- BEGIN 9-0
+-- BEGIN 11-0
 noncomputable def sortSpec (key : T → Int) (xs : List T) : List T :=
   theUnique (fun ys =>
     sameValues (xs) (ys) ∧
     descending (key) (ys) ∧
     stable (key) (xs) (ys))
--- END 9-0
+-- END 11-0
 end Specification
 
 theorem composition_apply {A B C : Type} (f : B → C) (g : A → B) (x : A) :
     (f ∘ g) (x) = f (g (x)) := rfl
 
--- BEGIN 11-0
+-- BEGIN 13-0
 structure Rep where
   Runtime : Type
   Meaning : Type
@@ -99,7 +123,7 @@ structure Square (A B : Rep) where
   commutes : ∀ x,
     B.decode (impl (x)) =
       spec (A.decode (x))
--- END 11-0
+-- END 13-0
 
 variable {A B C : Rep}
 
@@ -117,24 +141,24 @@ theorem compose_spec (second : Square B C) (first : Square A B) :
 theorem compose_impl (second : Square B C) (first : Square A B) :
     (compose (second) (first)).impl = second.impl ∘ first.impl := rfl
 
--- Concrete non-sorting square pictured beside the generic record on slide 11.
+-- Concrete non-sorting square pictured beside the generic record on slide 13.
 abbrev naturals : Rep := ⟨Nat, Int, Int.ofNat⟩
 def incrementSquare : Square naturals naturals where
   impl := Nat.succ
   spec := fun n => n + 1
   commutes := by intro n; simp [naturals]
 
--- BEGIN 12-0
+-- BEGIN 14-0
 abbrev listRep (T : Type) : Rep where
   Runtime := Array T
   Meaning := List T
   decode := Array.toList
--- END 12-0
+-- END 14-0
 
--- BEGIN 13-0
+-- BEGIN 15-0
 def maybeHead (xs : Array T) : Option T :=
   xs[0]?
--- END 13-0
+-- END 15-0
 
 abbrev optionRep (T : Type) : Rep := ⟨Option T, Option T, id⟩
 
@@ -148,9 +172,9 @@ def maybeHeadSquare :
   spec := List.head?
   commutes := headCorrect
 
--- BEGIN 14-0
+-- BEGIN 16-0
 #check (compose : Square B C → Square A B → Square A C)
--- END 14-0
+-- END 16-0
 
 section Greatest
 variable [∀ (key : T → Int) (xs : List T), UniqueSolution
@@ -160,29 +184,29 @@ variable [∀ (key : T → Int) (xs : List T), UniqueSolution
 variable (sortCorrect : ∀ (key : T → Int) (xs : Array T),
   (customSort (key) (xs)).toList = sortSpec (key) (xs.toList))
 
--- BEGIN 12-1
+-- BEGIN 14-1
 noncomputable def sortSquare
     (key : T → Int) :
     Square (listRep T) (listRep T) where
   impl := customSort (key)
   spec := sortSpec (key)
   commutes := sortCorrect (key)
--- END 12-1
+-- END 14-1
 
 -- Keep the supplied component proof out of the projected call site.
 local notation "sortSquare" => Presentation.sortSquare (sortCorrect)
 
--- BEGIN 15-0
+-- BEGIN 17-0
 noncomputable def greatest (key : T → Int) :
     Square (listRep T) (optionRep T) :=
   compose (maybeHeadSquare) (sortSquare (key))
--- END 15-0
+-- END 17-0
 
 -- The executable projection, reduced so compilation does not depend on greatest.
--- BEGIN 16-0
+-- BEGIN 18-0
 def greatestImpl (key : T → Int) : Array T → Option T :=
   maybeHead ∘ customSort (key)
--- END 16-0
+-- END 18-0
 
 theorem greatestImpl_eq (key : T → Int) :
     greatestImpl (key) = (greatest (sortCorrect) (key)).impl := rfl
