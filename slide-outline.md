@@ -191,12 +191,27 @@ bubble sort itself. Can we describe the desired result more directly?
 
 Target: 5:45–6:35.
 
+```lean
+[("🟥", 1), ("🟦", 2), ("🟨", 2)]
+```
+
+```lean
+[("🟨", 2), ("🟦", 2), ("🟥", 1)]
+```
+
+```lean
+[("🟦", 2), ("🟨", 2), ("🟥", 1)]
+```
+
 **Say**
 
 Specify the result rather than another algorithm. Keep the same records, with
 the same multiplicities, and place their keys in descending order.
 
-There is still a choice. Suppose two different records have priority two.
+The records here are strings containing colored squares, paired with integer
+priorities. The key reads the second component of each pair.
+
+There is still a choice. The blue and yellow records both have priority two.
 Either order is sorted and preserves the records. If we also require stability,
 their input order must be preserved. That picks one of the two outputs.
 

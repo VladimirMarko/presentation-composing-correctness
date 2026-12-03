@@ -118,3 +118,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 /* Preview the real definition while keeping its signature readable until the next slide. */
 .concealed .line { display: inline-block !important; width: 100%; }
 .preview-custom .line:nth-child(n+2), .preview-reference .line:nth-child(n+3) { filter: blur(6px); user-select: none; }
+
+.short-deck[data-outline-frame="10"] .content { gap: 12px; }
+.tie-code { padding-top: 0; padding-bottom: 0; }
+.tie-code .code-label { margin-bottom: 4px; }
+.tie-code pre { font-size: 23px; }

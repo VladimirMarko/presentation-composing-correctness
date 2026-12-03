@@ -236,4 +236,19 @@ end Greatest
 #guard customSort (fun _ : Nat => 0) ((List.range 16).toArray) = (List.range 16).toArray
 #guard bubbleSort (id) (#[3, 1, 3, 2]) = #[3, 3, 2, 1]
 #guard bubbleSort (id) (#[] : Array Int) = #[]
+def tieExample0 : List (String × Int) :=
+-- BEGIN 10-0
+[("🟥", 1), ("🟦", 2), ("🟨", 2)]
+-- END 10-0
+
+def tieExample1 : List (String × Int) :=
+-- BEGIN 10-1
+[("🟨", 2), ("🟦", 2), ("🟥", 1)]
+-- END 10-1
+
+def tieExample2 : List (String × Int) :=
+-- BEGIN 10-2
+[("🟦", 2), ("🟨", 2), ("🟥", 1)]
+-- END 10-2
+
 end Presentation
