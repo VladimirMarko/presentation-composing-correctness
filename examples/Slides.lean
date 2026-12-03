@@ -123,14 +123,20 @@ def incrementSquare : Square naturals naturals where
 abbrev listRep (T : Type) : Rep := ⟨Array T, List T, Array.toList⟩
 abbrev optionRep (T : Type) : Rep := ⟨Option T, Option T, id⟩
 
--- BEGIN 7-0
-def maybeHead (xs : Array T) : Option T := xs[0]?
--- END 7-0
+-- The proof is checked once; the projected record only names it.
+theorem headCorrect (xs : Array T) : xs[0]? = xs.toList.head? := by
+  simp [List.head?_eq_getElem?]
 
-def maybeHeadSquare : Square (listRep T) (optionRep T) where
+-- BEGIN 7-0
+def maybeHead (xs : Array T) : Option T :=
+  xs[0]?
+
+def maybeHeadSquare :
+    Square (listRep T) (optionRep T) where
   impl := maybeHead
   spec := List.head?
-  commutes := by intro xs; simp [maybeHead, optionRep, List.head?_eq_getElem?]
+  commutes := headCorrect
+-- END 7-0
 
 -- BEGIN 8-0
 #check (compose : Square B C → Square A B → Square A C)
@@ -144,13 +150,17 @@ variable [∀ (key : T → Int) (xs : List T), UniqueSolution
 variable (sortCorrect : ∀ (key : T → Int) (xs : Array T),
   (customSort (key) (xs)).toList = sortSpec (key) (xs.toList))
 
-noncomputable def checkedSort (key : T → Int) : Square (listRep T) (listRep T) where
+-- BEGIN 7-1
+noncomputable def sortSquare
+    (key : T → Int) :
+    Square (listRep T) (listRep T) where
   impl := customSort (key)
   spec := sortSpec (key)
   commutes := sortCorrect (key)
+-- END 7-1
 
 -- Keep the supplied component proof out of the projected call site.
-local notation "sortSquare" => checkedSort (sortCorrect)
+local notation "sortSquare" => Presentation.sortSquare (sortCorrect)
 
 -- BEGIN 8-1
 noncomputable def greatest (key : T → Int) :

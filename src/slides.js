@@ -37,8 +37,8 @@ export function renderSlides(frames) {
     slide(3,'proof',block(3,0,'compact')+block(3,1,'compact','Lean · unfinished proof')+caption('<code>sorry</code> marks missing proof. Lean warns but accepts the placeholder.')),
     slide(4,'specification',block(4,0,'compact')+caption('<code>theUnique</code>: select the unique result satisfying these conditions.')+caption('Same records and counts. Descending keys. Input order preserved for ties.')),
     slide(5,'square',diagram('sort')+math(5,0,'law')+math(5,1,'composition-definition')),
-    slide(6,'package',`<div class="record-example">${block(6,0,'compact')}<div class="concrete-square"><p class="example-label">A concrete example: increment</p>${increment()}${math(6,1,'law')}<p class="example-label">ofNat = Int.ofNat</p></div></div>`+caption('Check the proof once. Use its type; leave its body encapsulated.')),
-    slide(7,'composition',diagram('pair')+block(7,0,'compact')+caption('First element, or none for empty input.')+caption('The matching middle boundary lets the squares compose.')),
+    slide(6,'package',`<div class="record-example">${block(6,0,'compact')}<div class="concrete-square"><p class="example-label">A concrete example: increment</p>${increment()}${math(6,1,'law')}</div></div>`+caption('Check the proof once. Use its type; leave its body encapsulated.')),
+    slide(7,'composition',diagram('pair')+"<div class=\"component-squares\">"+block(7,1,'compact')+block(7,0,'compact')+'</div>'+caption('Supply the proofs once; compose using their types.')),
     slide(8,'verified-sort',diagram('result')+block(8,0,'compact','Lean · composition type')+block(8,1,'compact')+block(8,2,'compact','Lean · executable implementation')+caption('Same implementation. No new correctness proof.')),
   ].join('\n');
 }

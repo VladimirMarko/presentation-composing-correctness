@@ -162,13 +162,30 @@ type without inspecting its body.
 Target: 3:15–4:10.
 
 ```lean
-def maybeHead (xs : Array T) : Option T := xs[0]?
+def maybeHead (xs : Array T) : Option T :=
+  xs[0]?
+
+def maybeHeadSquare :
+    Square (listRep T) (optionRep T) where
+  impl := maybeHead
+  spec := List.head?
+  commutes := headCorrect
+```
+
+```lean
+noncomputable def sortSquare
+    (key : T → Int) :
+    Square (listRep T) (listRep T) where
+  impl := customSort (key)
+  spec := sortSpec (key)
+  commutes := sortCorrect (key)
 ```
 
 **Say**
 
-Back to sorting. Add one small operation: maybeHead returns the first element,
-or none for an empty array. Its list specification is List.head?. Both sides
+The left record packages customSort, sortSpec, and the required sortCorrect proof.
+On the right, maybeHead returns the first element,
+or none for an empty array. Its square names List.head? and the checked headCorrect proof. Both sides
 return the same optional value, so the rightmost vertical arrow is identity.
 
 The two squares share the middle array-to-list conversion. Their boundaries

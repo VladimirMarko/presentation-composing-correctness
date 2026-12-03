@@ -38,7 +38,7 @@ test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) =
     const violations = await current.evaluate((slide) => {
       const bounds = slide.getBoundingClientRect();
       const problems = [];
-      for (const node of slide.querySelectorAll('.content > *, .record-example > *, .record-example .diagram, .record-example .math, h2, pre code')) {
+      for (const node of slide.querySelectorAll('.content > *, .component-squares > *, .record-example > *, .record-example .diagram, .record-example .math, h2, pre code')) {
         const rect = node.getBoundingClientRect();
         if (rect.bottom > bounds.bottom + 1 || rect.right > bounds.right + 1 || rect.left < bounds.left - 1) problems.push(`${node.className || node.tagName} exceeds slide`);
         if (node.scrollWidth > node.clientWidth + 2) problems.push(`${node.tagName} has horizontal overflow`);

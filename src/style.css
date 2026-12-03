@@ -104,3 +104,11 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .short-deck[data-outline-frame="8"] .content { gap: 10px; }
 .short-deck[data-outline-frame="8"] .code-panel { padding-top: 4px; padding-bottom: 4px; }
 .short-deck[data-outline-frame="8"] .code-label { margin-bottom: 7px; }
+
+/* Align the two concrete records with their squares while keeping proofs encapsulated. */
+.component-squares { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.component-squares > * { min-width: 0; }
+.component-squares .code-panel { padding-top: 4px; padding-bottom: 4px; }
+.component-squares .code-label { display: none; }
+.component-squares .code-panel pre { font-size: 19px; line-height: 1.3; }
+.short-deck[data-outline-frame="7"] .content { gap: 12px; }
