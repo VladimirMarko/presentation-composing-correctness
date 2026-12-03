@@ -120,23 +120,27 @@ def incrementSquare : Square naturals naturals where
   spec := fun n => n + 1
   commutes := by intro n; simp [naturals]
 
-abbrev listRep (T : Type) : Rep := ⟨Array T, List T, Array.toList⟩
-abbrev optionRep (T : Type) : Rep := ⟨Option T, Option T, id⟩
-
--- The proof is checked once; the projected record only names it.
-theorem headCorrect (xs : Array T) : xs[0]? = xs.toList.head? := by
-  simp [List.head?_eq_getElem?]
-
 -- BEGIN 7-0
+abbrev listRep (T : Type) : Rep where
+  Runtime := Array T
+  Meaning := List T
+  decode := Array.toList
+
 def maybeHead (xs : Array T) : Option T :=
   xs[0]?
+-- END 7-0
+
+abbrev optionRep (T : Type) : Rep := ⟨Option T, Option T, id⟩
+
+-- The proof is checked once; clients only need its type.
+theorem headCorrect (xs : Array T) : xs[0]? = xs.toList.head? := by
+  simp [List.head?_eq_getElem?]
 
 def maybeHeadSquare :
     Square (listRep T) (optionRep T) where
   impl := maybeHead
   spec := List.head?
   commutes := headCorrect
--- END 7-0
 
 -- BEGIN 8-0
 #check (compose : Square B C → Square A B → Square A C)

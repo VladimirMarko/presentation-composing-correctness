@@ -162,14 +162,13 @@ type without inspecting its body.
 Target: 3:15–4:10.
 
 ```lean
+abbrev listRep (T : Type) : Rep where
+  Runtime := Array T
+  Meaning := List T
+  decode := Array.toList
+
 def maybeHead (xs : Array T) : Option T :=
   xs[0]?
-
-def maybeHeadSquare :
-    Square (listRep T) (optionRep T) where
-  impl := maybeHead
-  spec := List.head?
-  commutes := headCorrect
 ```
 
 ```lean
@@ -184,8 +183,11 @@ noncomputable def sortSquare
 **Say**
 
 The left record packages customSort, sortSpec, and the required sortCorrect proof.
-On the right, maybeHead returns the first element,
-or none for an empty array. Its square names List.head? and the checked headCorrect proof. Both sides
+On the right, listRep fills in the generic Rep structure: arrays at runtime,
+lists as their meaning, and toList as the decoder. These are the vertical arrows.
+
+MaybeHead returns the first element, or none for an empty array. Its square uses
+List.head? on lists and a checked proof, kept in the companion file. Both sides
 return the same optional value, so the rightmost vertical arrow is identity.
 
 The two squares share the middle array-to-list conversion. Their boundaries
