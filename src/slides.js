@@ -40,7 +40,7 @@ export function renderSlides(frames) {
     slide(6,'testing','<blockquote>Program testing can be used to show the presence of bugs, but never to show their absence!</blockquote><p class="attribution">E. W. Dijkstra · 1969 · <a href="https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD249/EWD249.html">Notes on Structured Programming, p. 7</a></p>'+caption('Passing examples do not establish correctness for every input.')),
     slide(7,'reference-preview',block(8,0,'compact concealed preview-reference')),
     slide(8,'reference',block(8,0,'compact')),
-    slide(9,'proof',block(9,0,'compact')+block(9,1,'compact','Lean · unfinished proof')+caption('Proposition = type. Proof = value of that type.<br><code>sorry</code> is a missing proof, not evidence.')),
+    slide(9,'proof',block(9,0,'compact')+block(9,1,'compact','Lean · unfinished proof')+caption('<strong>Curry–Howard correspondence:</strong><br>Proposition = type. Proof = value of that type.<br><code>sorry</code> is a missing proof, not evidence.')),
     slide(10,'contract','<ul class="talk-list"><li>Keep every record, with its multiplicity.</li><li>Order keys from greatest to least.</li><li>For stability, preserve the input order of equal keys.</li></ul><div class="tie-example"><p>Input: <code>Ada:2, Bo:2, Cy:1</code></p><p>Sorted: <code>Ada:2, Bo:2, Cy:1</code> or <code>Bo:2, Ada:2, Cy:1</code></p><p>Stable: <code>Ada:2, Bo:2, Cy:1</code></p></div>'),
     slide(11,'specification',block(11,0,'compact')+caption('<code>theUnique</code>: select the unique result satisfying these conditions.')+caption('Describe the result. An implementation supplies the algorithm.')),
     slide(12,'square',diagram('sort')+math(12,0,'law')+math(12,1,'composition-definition')),
