@@ -24,6 +24,8 @@ function check(args) {
   return result.stdout;
 }
 try {
+  // Elan discovers the version from its working directory, not this script's path.
+  copyFileSync('lean-toolchain', join(directory, 'lean-toolchain'));
   files.forEach(file => copyFileSync(`examples/${file}`, join(directory, file)));
   check(['-DwarningAsError=true', '-o', 'Slides.olean', 'Slides.lean']);
   // Only the isolated exercise may have one admitted proof. Do not weaken the
