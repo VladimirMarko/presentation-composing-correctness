@@ -158,6 +158,15 @@ noncomputable def greatest (key : T → Int) :
   compose (maybeHeadSquare) (sortSquare (key))
 -- END 8-1
 
+-- The executable projection, reduced so compilation does not depend on greatest.
+-- BEGIN 8-2
+def greatestImpl (key : T → Int) : Array T → Option T :=
+  maybeHead ∘ customSort (key)
+-- END 8-2
+
+theorem greatestImpl_eq (key : T → Int) :
+    greatestImpl (key) = (greatest (sortCorrect) (key)).impl := rfl
+
 theorem greatest_impl (key : T → Int) :
     (greatest (sortCorrect) (key)).impl = maybeHead ∘ customSort (key) := rfl
 
@@ -169,6 +178,9 @@ theorem greatest_correct (key : T → Int) (xs : Array T) :
       (List.head? ∘ sortSpec (key)) (xs.toList) :=
   (greatest (sortCorrect) (key)).commutes (xs)
 end Greatest
+
+#guard greatestImpl (id) (#[3, 1, 4, 2] : Array Int) = some 4
+#guard greatestImpl (id) (#[] : Array Int) = none
 
 -- Executable regression examples only; these are not universal sorting proofs.
 #guard customSort (id) (#[]) = #[]

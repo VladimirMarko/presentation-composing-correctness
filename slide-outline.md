@@ -194,20 +194,22 @@ noncomputable def greatest (key : T → Int) :
   compose (maybeHeadSquare) (sortSquare (key))
 ```
 
+```lean
+def greatestImpl (key : T → Int) : Array T → Option T :=
+  maybeHead ∘ customSort (key)
+```
+
 **Say**
 
-The type of compose takes a square from B to C and one from A to B, and returns
-a square from A to C. The order matches function composition. Lean checks that
-the boundary representations match.
+Compose takes two matching squares and returns another square. Greatest therefore
+carries the program, its specification, and their proof together. Here listRep
+means arrays represented as lists; optionRep uses identity decoding.
 
-Greatest also returns a Square. Here listRep means arrays represented as lists,
-and optionRep means optional values with identity decoding, as in the diagram.
-Compose the sorting square with the head square. Since the order is descending,
-this returns the earliest record with greatest key, or none for empty input.
-It is an example of composition, not a claim that sorting is the fastest way
-to find a maximum.
+The last definition is the executable part: sort, then take the head. Lean checks
+that greatestImpl equals greatest's impl field by unfolding definitions; no new
+correctness argument is needed. The full package is noncomputable because of its
+specification, but this function runs. It returns the first record with greatest
+key, or none for empty input.
 
-The result is another Square, carrying the composed implementation, specification,
-and proof. We can reuse it without inspecting that proof. This is the bottom-up
-approach behind Felix and conaled: build larger programs from checked pieces
-while keeping their correctness arguments encapsulated.
+Given checked pieces, composition builds the larger program and its proof.
+Clients use that proof's type without inspecting its body.

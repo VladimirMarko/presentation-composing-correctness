@@ -99,3 +99,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .concrete-square .example-label { font-size: 18px; text-align: center; color: var(--muted); }
 .short-deck .example-diagram { height: 260px; }
 .record-example .math.law { font-size: 18px; }
+
+/* Fit the square, its type, and its executable projection without shrinking code. */
+.short-deck[data-outline-frame="8"] .content { gap: 10px; }
+.short-deck[data-outline-frame="8"] .code-panel { padding-top: 4px; padding-bottom: 4px; }
+.short-deck[data-outline-frame="8"] .code-label { margin-bottom: 7px; }

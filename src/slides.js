@@ -39,6 +39,6 @@ export function renderSlides(frames) {
     slide(5,'square',diagram('sort')+math(5,0,'law')+math(5,1,'composition-definition')),
     slide(6,'package',`<div class="record-example">${block(6,0,'compact')}<div class="concrete-square"><p class="example-label">A concrete example: increment</p>${increment()}${math(6,1,'law')}<p class="example-label">ofNat = Int.ofNat</p></div></div>`+caption('Check the proof once. Use its type; leave its body encapsulated.')),
     slide(7,'composition',diagram('pair')+block(7,0,'compact')+caption('First element, or none for empty input.')+caption('The matching middle boundary lets the squares compose.')),
-    slide(8,'verified-sort',diagram('result')+block(8,0,'compact','Lean · composition type')+block(8,1,'compact')+caption('Given checked components, composition builds the program and its proof.')),
+    slide(8,'verified-sort',diagram('result')+block(8,0,'compact','Lean · composition type')+block(8,1,'compact')+block(8,2,'compact','Lean · executable implementation')+caption('Same implementation. No new correctness proof.')),
   ].join('\n');
 }
