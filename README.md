@@ -86,18 +86,23 @@ The deck reads its code examples and speaker notes from the outline. Changes to
 projected prose or reveal order also belong in `src/slides.js`. Vite reloads the
 presentation while `pnpm dev` is running.
 
-The short deck's Lean blocks are exact excerpts from [examples/Slides.lean](examples/Slides.lean).
+The short deck’s Lean blocks are exact excerpts from [examples/Slides.lean](examples/Slides.lean)
+and the isolated [reference-proof exercise](examples/ReferenceExercise.lean).
 The companion includes executable insertion sort, merge sort, and bubble sort,
 and proves the conditional combinator and the dispatcher law **given** component
 correctness proofs. It does not prove the sorting algorithms correct or establish
 the specification's existence and uniqueness. These are explicit parameters;
-there are no admitted proofs. The mathematical specification and composition laws use locally bundled KaTeX
+there are no admitted proofs in that core file. The reference-proof exercise
+contains one explicitly labelled `sorry`, which is a missing proof, not evidence. The mathematical specification and composition laws use locally bundled KaTeX
 fonts. The specification also appears as a readable Lean contract.
 The list-backed array wrappers demonstrate semantics, not a performance result.
 
-The example specializes conaled's [Square and copair construction](../conaled/Squares.lean):
-representation maps are fixed to array-to-list and both branches share one spec.
-It is a teaching implementation, not conaled's general API. Lean syntax uses
+The example follows conaled’s [Square and copair construction](../conaled/Squares.lean):
+`Rep` describes arbitrary runtime/meaning types and a decoding map; `Square`
+stores implementation, specification, and their commuting proof. The generic
+conditional combinator takes two squares plus a proof that their specifications
+agree. Sorting instantiates this with array-to-list representations.
+The example uses descriptive field names and a conditional teaching API. Lean syntax uses
 capitalized type parameters and parenthesized arguments, with Lean's required
 space before each argument. Highlighting uses [Shiki's Lean grammar](https://shiki.style/languages)
 with a locally bundled light theme.
@@ -109,8 +114,9 @@ direnv exec . nix shell --inputs-from . nixpkgs#elan --command pnpm check:lean
 ```
 
 With Lean already on PATH, use `pnpm check:lean`. Alternatively set `LEAN` to its
-executable path. The check rejects warnings, including admitted proofs, and
-fails if a projected Lean block differs from its checked source.
+executable path. The check rejects all warnings in the core file and requires exactly the expected
+missing-proof warning in the separate exercise. It also fails if a projected Lean
+block differs from its source. The core never imports the unfinished exercise.
 The extended Lean examples illustrate unfinished proofs. `sorry` is explicitly marked;
 this presentation is not a verified implementation of the sorting algorithms.
 

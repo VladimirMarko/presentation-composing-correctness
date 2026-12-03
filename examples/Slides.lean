@@ -43,7 +43,7 @@ def bubbleSort [Inhabited T] (key : T → Int)
 section Reference
 variable [Inhabited T]
 -- BEGIN 3-0
-def agreesWithReference (key : T → Int) : Prop :=
+def AgreesWithReference (key : T → Int) : Prop :=
   customSort (key) = bubbleSort (key)
 -- END 3-0
 end Reference
@@ -82,56 +82,73 @@ theorem square_forms (key : T → Int) (sortSpec : List T → List T) :
   · intro h xs; exact congrFun (h) (xs)
   · intro h; exact funext (h)
 
-section Squares
-variable (sortSpec : List T → List T)
-
 -- BEGIN 6-0
-structure SortSquare (sortSpec : List T → List T) where
-  impl : Array T → Array T
-  proof : ∀ xs, (impl (xs)).toList = sortSpec (xs.toList)
+structure Rep where
+  Runtime : Type
+  Meaning : Type
+  decode : Runtime → Meaning
+
+structure Square (A B : Rep) where
+  impl : A.Runtime → B.Runtime
+  spec : A.Meaning → B.Meaning
+  commutes : ∀ x, B.decode (impl (x)) = spec (A.decode (x))
 -- END 6-0
 
--- Both branches share the specification in their type. The runtime test may be
--- arbitrary: no specification-level test is needed when either branch suffices.
+variable {A B : Rep}
+-- Either implementation may be chosen only when their specifications agree.
 -- BEGIN 7-0
-def choose (test : Array T → Bool)
-    (left right : SortSquare sortSpec) : SortSquare sortSpec where
-  impl := fun xs =>
-    if test (xs) then left.impl (xs) else right.impl (xs)
-  proof := by
-    intro xs
-    by_cases h : test (xs) = true
-    · simpa [h] using left.proof (xs)
-    · simpa [h] using right.proof (xs)
+def choose (test : A.Runtime → Bool) (left right : Square A B)
+    (sameSpec : left.spec = right.spec) : Square A B where
+  impl := fun x => if test (x) then left.impl (x) else right.impl (x)
+  spec := left.spec
+  commutes := by
+    intro x
+    by_cases h : test (x) = true
+    · simpa [h] using left.commutes (x)
+    · simpa [h, sameSpec] using right.commutes (x)
 -- END 7-0
 
-variable (insertionSquare mergeSquare : SortSquare sortSpec)
+-- Sorting is an instance of the generic representation, not a separate structure.
+abbrev listRep (T : Type) : Rep := ⟨Array T, List T, Array.toList⟩
+
+section Sorting
+variable (insertionSquare mergeSquare : Square (listRep T) (listRep T))
+variable (sameSpec : insertionSquare.spec = mergeSquare.spec)
 -- BEGIN 8-0
-def verifiedSort : SortSquare sortSpec :=
-  choose (sortSpec) (fun xs => xs.size < 16) (insertionSquare) (mergeSquare)
+def verifiedSort :=
+  choose (fun (xs : Array T) => xs.size < 16)
+    (insertionSquare) (mergeSquare) (sameSpec)
 -- END 8-0
 
--- Branch implementations and their correctness are supplied as explicit inputs.
--- The theorem below establishes the dispatcher from those inputs, for every xs.
-variable (key : T → Int)
+variable (sortSpec : List T → List T) (key : T → Int)
 variable (insertionCorrect : ∀ xs,
   (insertionSort (key) (xs)).toList = sortSpec (xs.toList))
 variable (mergeCorrect : ∀ xs,
   (mergeSort (key) (xs)).toList = sortSpec (xs.toList))
 
-def certifiedInsertion : SortSquare sortSpec :=
-  ⟨insertionSort (key), insertionCorrect⟩
-def certifiedMerge : SortSquare sortSpec :=
-  ⟨mergeSort (key), mergeCorrect⟩
+def certifiedInsertion : Square (listRep T) (listRep T) :=
+  ⟨insertionSort (key), sortSpec, insertionCorrect⟩
+def certifiedMerge : Square (listRep T) (listRep T) :=
+  ⟨mergeSort (key), sortSpec, mergeCorrect⟩
 
 include insertionCorrect mergeCorrect
 theorem customSort_correct (xs : Array T) :
     (customSort (key) (xs)).toList = sortSpec (xs.toList) := by
-  simpa [verifiedSort, choose, certifiedInsertion, certifiedMerge, customSort] using (verifiedSort (sortSpec)
-    (certifiedInsertion (sortSpec) (key) (insertionCorrect))
-    (certifiedMerge (sortSpec) (key) (mergeCorrect))).proof (xs)
+  simpa [verifiedSort, choose, certifiedInsertion, certifiedMerge, customSort, listRep] using
+    (verifiedSort
+      (certifiedInsertion (sortSpec) (key) (insertionCorrect))
+      (certifiedMerge (sortSpec) (key) (mergeCorrect)) (rfl)).commutes (xs)
+end Sorting
 
-end Squares
+-- A non-sorting instance checks that the interface permits different input and
+-- output carriers and non-identity representation maps.
+abbrev counted : Rep := ⟨Nat, Int, Int.ofNat⟩
+abbrev logical : Rep := ⟨Bool, Prop, fun b => b = true⟩
+def alwaysTrue : Square counted logical where
+  impl := fun _ => true
+  spec := fun _ => True
+  commutes := fun _ => propext (by simp)
+example : (choose (fun (n : Nat) => n < 3) (alwaysTrue) (alwaysTrue) (rfl)).impl (4) = true := rfl
 
 -- Executable regression examples only; these are not universal sorting proofs.
 #guard customSort (id) (#[]) = #[]

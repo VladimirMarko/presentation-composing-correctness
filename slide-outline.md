@@ -1,7 +1,9 @@
 # Composing correctness in five minutes
 
 Eight static slides. Estimated pacing: 4:40 plus 20 seconds spare; rehearse to
-confirm. Lean blocks are checked in examples/Slides.lean. Mathematical text is
+confirm. Lean blocks are checked against their source. The reference-proof exercise in
+examples/ReferenceExercise.lean deliberately contains one labelled sorry;
+examples/Slides.lean contains the completed combinator proofs with no holes. Mathematical text is
 labelled separately. Primitive sorting proofs and specification existence are
 explicit inputs, not proved here. The archived longer opening is unchanged.
 
@@ -56,19 +58,25 @@ these loop bounds keep both indices valid. We still owe a correctness argument.
 Target: 0:50–1:25.
 
 ```lean
-def agreesWithReference (key : T → Int) : Prop :=
+def AgreesWithReference (key : T → Int) : Prop :=
   customSort (key) = bubbleSort (key)
+```
+
+```lean
+theorem customSort_agrees (key : T → Int) : AgreesWithReference (key) := by
+  sorry
 ```
 
 **Say**
 
 We want equality for every input, not only the inputs we happened to test.
-Prop means a mathematical statement. This definition gives a name to the claim
-that the two functions agree. Defining the claim does not make it true.
+AgreesWithReference takes a key function and gives us a proposition type. A
+value of that type is a proof that the functions agree.
 
-We must supply a proof, which Lean checks. Lean does not decide arbitrary program
-equivalence. If our implementation is wrong, we cannot supply a sound proof of
-this statement. The next step is to make the statement itself easier to inspect.
+The theorem underneath asks us to construct such a proof. Sorry is an unfinished
+hole: Lean warns but accepts it, so this is not yet a verified theorem. Remove
+the hole and supply evidence; Lean checks the evidence. Defining the proposition
+alone does not establish it.
 
 ## 4. Replace the reference with a specification
 
@@ -136,59 +144,63 @@ build from checked squares for its two components.
 Target: 2:45–3:15.
 
 ```lean
-structure SortSquare (sortSpec : List T → List T) where
-  impl : Array T → Array T
-  proof : ∀ xs, (impl (xs)).toList = sortSpec (xs.toList)
+structure Rep where
+  Runtime : Type
+  Meaning : Type
+  decode : Runtime → Meaning
+
+structure Square (A B : Rep) where
+  impl : A.Runtime → B.Runtime
+  spec : A.Meaning → B.Meaning
+  commutes : ∀ x, B.decode (impl (x)) = spec (A.decode (x))
 ```
 
 **Say**
 
-This is a small Lean data structure. The specification is a parameter of its
-type; the fields hold the implementation and its proof. Both component packages
-have the type SortSquare sortSpec, so they promise exactly the same result.
+Now generalize. A representation pairs a runtime type with a type describing
+its meaning, and a function connecting them. A square has an implementation,
+a specification, and a proof that their two routes agree.
 
-The proof field states the square's law for every input. We must supply the
-insertion-sort proof and the merge-sort proof. These are the local obligations.
-This sorting-specific interface keeps the example small; conaled uses general
-representation maps and input and output types.
+Nothing here mentions sorting. A and B can be different representations. For
+our example both have arrays at runtime, lists as meaning, and toList as the
+connection. Package each component sort in this same generic structure.
 
 ## 7. Choose between two checked squares
 
 Target: 3:15–4:10.
 
 ```lean
-def choose (test : Array T → Bool)
-    (left right : SortSquare sortSpec) : SortSquare sortSpec where
-  impl := fun xs =>
-    if test (xs) then left.impl (xs) else right.impl (xs)
-  proof := by
-    intro xs
-    by_cases h : test (xs) = true
-    · simpa [h] using left.proof (xs)
-    · simpa [h] using right.proof (xs)
+def choose (test : A.Runtime → Bool) (left right : Square A B)
+    (sameSpec : left.spec = right.spec) : Square A B where
+  impl := fun x => if test (x) then left.impl (x) else right.impl (x)
+  spec := left.spec
+  commutes := by
+    intro x
+    by_cases h : test (x) = true
+    · simpa [h] using left.commutes (x)
+    · simpa [h, sameSpec] using right.commutes (x)
 ```
 
 **Say**
 
-The combinator receives a test and two checked squares with the same specification.
-Its implementation chooses a branch. Its proof makes the same case split:
-if the test is true, use the left proof; otherwise use the right proof.
+The combinator takes a test and two squares between the same representations.
+It also requires a proof that their specifications agree. That requirement is
+explicit now: two squares with matching input and output types can still do
+different jobs.
 
-The two dots mark the cases. The last lines tell Lean to simplify the chosen
-branch and use its existing proof. There is no new sorting argument here.
-
-This is conditional composition, not sequential execution of both algorithms.
-Because either branch satisfies the same specification, the size test can
-change without changing the promised result. The combinator itself is proved
-once and can be reused.
+Choose a branch for the implementation and keep the common specification. The
+proof makes the same case split. In the true case, use the left square's proof.
+In the false case, use the right proof and the agreement of the specifications.
+This argument works for any representations, not just arrays and sorting.
 
 ## 8. Build customSort and its proof together
 
 Target: 4:10–4:40.
 
 ```lean
-def verifiedSort : SortSquare sortSpec :=
-  choose (sortSpec) (fun xs => xs.size < 16) (insertionSquare) (mergeSquare)
+def verifiedSort :=
+  choose (fun (xs : Array T) => xs.size < 16)
+    (insertionSquare) (mergeSquare) (sameSpec)
 ```
 
 ```text
@@ -197,12 +209,12 @@ def verifiedSort : SortSquare sortSpec :=
 
 **Say**
 
-Supply the size test and the two component squares. The result packages our
-adaptive implementation with its correctness proof. The checked companion file
-shows that this gives the original customSort law, assuming the component proofs.
+For our two sorting packages, both specifications are sortSpec, so their
+agreement is immediate. Supply them and the size test. We get the adaptive
+implementation together with its commuting proof. The companion file checks
+that this gives the original customSort law, assuming the component proofs.
 
-That is the bottom-up approach behind Felix and conaled: construct larger
-programs using combinators that also construct their proofs. Conaled's general
-case-split operation is called copair; this example specializes the idea to two
-implementations of one specification. Correctness remains relative to the
+This is the bottom-up approach behind Felix and conaled: reusable constructions
+build programs and their proofs together. The representations and square are
+generic; sorting is one instance. Correctness remains relative to the
 specification we actually wrote.

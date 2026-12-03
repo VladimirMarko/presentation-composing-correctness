@@ -3,11 +3,11 @@ import { typeset } from './math.js';
 import { highlightLean } from './highlight.js';
 
 export function renderSlides(frames) {
-  const block = (n, i = 0, css = '') => {
+  const block = (n, i = 0, css = '', label = 'Lean') => {
     const value = frames.get(n)?.codes[i];
     if (!value) throw new Error(`Missing block ${i} in frame ${n}`);
     const lean = frames.get(n).languages[i] === 'lean';
-    return `<div class="code-panel ${css}"><span class="code-label">${lean ? 'Lean' : 'Mathematical specification'}</span>${lean ? highlightLean(value) : `<pre><code>${esc(value)}</code></pre>`}</div>`;
+    return `<div class="code-panel ${css}"><span class="code-label">${esc(lean ? label : 'Mathematical specification')}</span>${lean ? highlightLean(value) : `<pre><code>${esc(value)}</code></pre>`}</div>`;
   };
   const caption = text => `<p class="caption">${text}</p>`;
   const law = (n, i = 0) => `<p class="law">${esc(frames.get(n).codes[i])}</p>`;
@@ -23,12 +23,12 @@ export function renderSlides(frames) {
   const diagram = (labels, id) => `<svg class="diagram" viewBox="0 0 1100 260" role="img" aria-label="${esc(labels.join(' and '))}: array implementations above the same list specification, connected by toList">${labels.map((label,i)=>square(label,`arrow-${id}-${i}`,i*550,labels.length===2?550:1100)).join('')}</svg>`;
   const slide = (n, id, body) => `<section class="short-deck" id="${id}" data-outline-frame="${n}"><div class="slide-inner"><h2>${esc(frames.get(n).title)}</h2><div class="content">${body}</div><aside class="notes">${frames.get(n).notes}</aside></div></section>`;
   return [
-    slide(1,'review',block(1)+caption('T: records. key: integer priority. Descending, stable order.')),
+    slide(1,'review',block(1)+caption('T: records.<br>key: integer priority.<br>Descending, stable order.')),
     slide(2,'reference',block(2,0,'compact')),
-    slide(3,'proof',block(3)+caption('Prop: a statement whose truth needs a proof.')+caption('Define the claim, then supply a proof for Lean to check.')),
+    slide(3,'proof',block(3,0,'compact')+block(3,1,'compact','Lean · unfinished proof')+caption('<code>sorry</code> marks missing proof. Lean warns but accepts the placeholder.')),
     slide(4,'specification',math(4)+block(4,1,'compact')+caption('Same records and counts; descending keys; ties retain input order.')+caption('Fix key from here on. In Lean, ∧ means “and”.')),
     slide(5,'square',diagram(['customSort (key)'],'custom')+math(5,0,'law')+law(5,1)+math(5,2,'composition-definition')),
-    slide(6,'package',block(6,0,'compact')+caption('insertionSquare and mergeSquare both have type SortSquare sortSpec.')+caption('The specification is in the type; each value carries implementation and proof.')),
+    slide(6,'package',block(6,0,'compact')+caption('Rep connects runtime data to its meaning. A and B may differ.')+caption('For sorting: Array T → List T, connected by toList.')),
     slide(7,'composition',diagram(['left.impl','right.impl'],'branches')+block(7,0,'compact branch-code')),
     slide(8,'verified-sort',diagram(['verifiedSort.impl'],'result')+block(8,0,'compact')+law(8,1)+caption('Felix / conaled: build programs and their proofs together.')),
   ].join('\n');
