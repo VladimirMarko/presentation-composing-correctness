@@ -185,17 +185,23 @@ opened. We still owe the sorting proof; the head square is checked in the compan
 Target: 4:10–4:40.
 
 ```lean
-noncomputable def greatest (key : T → Int) :=
-  compose (maybeHeadSquare) (sortSquare (key))
+#check (compose : Square B C → Square A B → Square A C)
 ```
 
-```tex
-\mathit{greatest}(key).\mathit{impl}
-=\operatorname{maybeHead}\circ\operatorname{customSort}(key)
+```lean
+noncomputable def greatest (key : T → Int) :
+    Square (listRep T) (optionRep T) :=
+  compose (maybeHeadSquare) (sortSquare (key))
 ```
 
 **Say**
 
+The type of compose takes a square from B to C and one from A to B, and returns
+a square from A to C. The order matches function composition. Lean checks that
+the boundary representations match.
+
+Greatest also returns a Square. Here listRep means arrays represented as lists,
+and optionRep means optional values with identity decoding, as in the diagram.
 Compose the sorting square with the head square. Since the order is descending,
 this returns the earliest record with greatest key, or none for empty input.
 It is an example of composition, not a claim that sorting is the fastest way

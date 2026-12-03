@@ -132,6 +132,10 @@ def maybeHeadSquare : Square (listRep T) (optionRep T) where
   spec := List.head?
   commutes := by intro xs; simp [maybeHead, optionRep, List.head?_eq_getElem?]
 
+-- BEGIN 8-0
+#check (compose : Square B C → Square A B → Square A C)
+-- END 8-0
+
 section Greatest
 variable [∀ (key : T → Int) (xs : List T), UniqueSolution
   (fun ys => sameValues (xs) (ys) ∧ descending (key) (ys) ∧ stable (key) (xs) (ys))]
@@ -148,10 +152,11 @@ noncomputable def checkedSort (key : T → Int) : Square (listRep T) (listRep T)
 -- Keep the supplied component proof out of the projected call site.
 local notation "sortSquare" => checkedSort (sortCorrect)
 
--- BEGIN 8-0
-noncomputable def greatest (key : T → Int) :=
+-- BEGIN 8-1
+noncomputable def greatest (key : T → Int) :
+    Square (listRep T) (optionRep T) :=
   compose (maybeHeadSquare) (sortSquare (key))
--- END 8-0
+-- END 8-1
 
 theorem greatest_impl (key : T → Int) :
     (greatest (sortCorrect) (key)).impl = maybeHead ∘ customSort (key) := rfl
