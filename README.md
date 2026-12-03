@@ -2,8 +2,8 @@
 
 An incremental reveal.js presentation for programmers new to formal verification.
 The default eight-slide talk follows a sorting function through a reference, a
-specification, and a checked square. A conditional combinator combines
-insertion-sort and merge-sort squares to build the original adaptive sort. Planned duration: 4:40 plus 20 seconds spare; rehearse
+specification, and a checked square. Sequential composition combines the sorting square with
+`maybeHead` to return the first record with greatest key, or `none` for empty input. Planned duration: 4:40 plus 20 seconds spare; rehearse
 to confirm the pacing. Slides use plain styling and no animated transitions.
 
 ## Run the presentation
@@ -88,28 +88,34 @@ presentation while `pnpm dev` is running.
 
 The short deck’s Lean blocks are exact excerpts from [examples/Slides.lean](examples/Slides.lean)
 and the isolated [reference-proof exercise](examples/ReferenceExercise.lean).
-The companion includes executable insertion sort, merge sort, and bubble sort,
-and proves the conditional combinator and the dispatcher law **given** component
-correctness proofs. It does not prove the sorting algorithms correct or establish
-the specification's existence and uniqueness. These are explicit parameters;
-there are no admitted proofs in that core file. The reference-proof exercise
-contains one explicitly labelled `sorry`, which is a missing proof, not evidence. The mathematical specification and composition laws use locally bundled KaTeX
-fonts. The specification also appears as a readable Lean contract.
+The companion includes executable insertion sort, merge sort, and bubble sort.
+It proves sequential square composition and the `maybeHead` square. The resulting
+`greatest` square requires a supplied sorting correctness proof. It does not
+prove the sorting algorithms correct or establish the specification's existence
+and uniqueness. Those obligations remain explicit parameters; there are no
+admitted proofs in the core file. The isolated reference exercise contains one
+labelled `sorry`, which is a missing proof, not evidence.
+
+The single sorting specification, `sortSpec`, uses a generic `theUnique` helper
+to select the unique output satisfying preservation, descending order, and
+stability. The helper requires an existence-and-uniqueness proof. The definition
+is noncomputable; it describes the result without prescribing an algorithm.
+Composition laws use locally bundled KaTeX fonts.
 The list-backed array wrappers demonstrate semantics, not a performance result.
 
-The example follows conaled’s [Square and copair construction](../conaled/Squares.lean):
-`Rep` describes arbitrary runtime/meaning types and a decoding map; `Square`
-stores implementation, specification, and their commuting proof. The generic
-conditional combinator takes two squares plus a proof that their specifications
-agree. Sorting instantiates this with array-to-list representations.
-The example uses descriptive field names and a conditional teaching API.
-The composition slide shows the public types and checked behavior laws:
-callers use the checked interface without inspecting proof bodies. The
-`choose_spec` and `choose_impl` laws establish the chosen specification and
-implementation behavior; `Square A B` alone would not determine those fields. The complete
-combinator proof remains in `examples/Slides.lean`. Lean syntax uses
-capitalized type parameters and parenthesized arguments, with Lean's required
-space before each argument. Highlighting uses [Shiki's Lean grammar](https://shiki.style/languages)
+The example follows conaled's [square representation](../conaled/Squares.lean):
+`Rep` describes runtime and meaning types and a decoding map; `Square` stores
+implementation, specification, and their commuting proof. A natural-number
+increment example sits beside these generic structures on the slide.
+Sorting then instantiates them with array-to-list representations.
+
+The last two slides compose sorting with `maybeHead`. Callers use the checked
+interfaces without inspecting proof bodies. The companion's `compose_spec` and
+`compose_impl` laws establish the resulting fields; `Square A B` alone would
+not determine those fields. The complete composition proof stays in
+`examples/Slides.lean`. Lean syntax uses capitalized type parameters and
+parenthesized arguments, with Lean's required space before each argument.
+Highlighting uses [Shiki's Lean grammar](https://shiki.style/languages)
 with a locally bundled light theme.
 
 Check the displayed snippets and their companion proof with the pinned Lean toolchain:

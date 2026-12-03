@@ -78,36 +78,28 @@ hole: Lean warns but accepts it, so this is not yet a verified theorem. Remove
 the hole and supply evidence; Lean checks the evidence. Defining the proposition
 alone does not establish it.
 
-## 4. Replace the reference with a specification
+## 4. One sorting specification
 
 Target: 1:25–2:05.
 
-```tex
-\begin{gathered}
-\operatorname{sortSpec}(x)=\text{the unique }y\text{ such that}\\[0.5em]
-\operatorname{sameValues}(x,y)\;\land\;\operatorname{descending}(y)\;\land\;\operatorname{stable}(x,y)
-\end{gathered}
-```
-
 ```lean
-def sortContract (key : T → Int) (xs ys : List T) : Prop :=
-  sameValues (xs) (ys) ∧
-  descending (key) (ys) ∧
-  stable (key) (xs) (ys)
+noncomputable def sortSpec (key : T → Int) (xs : List T) : List T :=
+  theUnique (fun ys =>
+    sameValues (xs) (ys) ∧
+    descending (key) (ys) ∧
+    stable (key) (xs) (ys))
 ```
 
 **Say**
 
-We still have to justify bubble sort. Since we already need logic, describe
-sorting directly: preserve the records, order their keys, and preserve input
-order for ties. Without that last requirement, two tasks with equal priority
-could appear in either order.
+We still have to justify bubble sort. Instead, state the desired result directly.
+SortSpec takes a key and an input list. It selects the unique output with the same
+records and counts, descending keys, and the original order among equal keys.
 
-The mathematics names the unique output. The Lean definition below it says when
-an output is acceptable: the three readable conditions joined by “and”. The
-helper definitions spell out permutations, pairwise key order, and preservation
-of the sequence at each key. Existence and uniqueness still need justification.
-Fix key from here on: sortSpec and every component square use that same key.
+There is just one sorting specification here. TheUnique is logical selection,
+not a sorting algorithm. We must justify that a unique satisfying result exists;
+that obligation is explicit in the companion file. The function is marked
+noncomputable because this definition does not supply an algorithm to run.
 
 ## 5. Connect implementation and specification
 
@@ -115,29 +107,22 @@ Target: 2:05–2:45.
 
 ```tex
 \operatorname{toList}\circ\operatorname{customSort}(key)
-=\operatorname{sortSpec}\circ\operatorname{toList}
-```
-
-```text
-(customSort (key) (xs)).toList = sortSpec (xs.toList)
+=\operatorname{sortSpec}(key)\circ\operatorname{toList}
 ```
 
 ```tex
-(f\circ g)(x)=f(g(x))
+(f\circ g)(x)\mathrel{:=}f(g(x))
 ```
 
 **Say**
 
-Our implementation uses arrays and our specification uses lists. The vertical
-arrows translate between those representations. Go across and down: run the
-array algorithm, then read the result as a list. Go down and across: read the
-input as a list, then apply the specification.
+The implementation uses arrays and the specification uses lists. The vertical
+arrows read arrays as lists. Sort the array and then decode it, or decode it and
+then apply the specification: the two routes must agree.
 
-The circle means function composition: apply the right-hand function first.
-The compact equation states equality of the two routes; the next line is the
-same law at an input. That is a commutative square. We have
-written the obligation for the whole dispatcher. To establish it, we will
-build from checked squares for its two components.
+The circle denotes composition, defined below the square. Apply the right-hand
+function first. Both sorting functions use the same explicit key. This equation
+is the correctness law we want, for every input.
 
 ## 6. Package the proof behind an interface
 
@@ -152,76 +137,71 @@ structure Rep where
 structure Square (A B : Rep) where
   impl : A.Runtime → B.Runtime
   spec : A.Meaning → B.Meaning
-  commutes : ∀ x, B.decode (impl (x)) = spec (A.decode (x))
+  commutes : ∀ x,
+    B.decode (impl (x)) =
+      spec (A.decode (x))
+```
+
+```tex
+\operatorname{ofNat}(\operatorname{succ}(n))=\operatorname{ofNat}(n)+1
 ```
 
 **Say**
 
-A representation connects runtime data to its meaning. A square packages an
-implementation, a specification, and a proof of their compatibility. A and B
-can be different representations; sorting is just one instance.
+The same structure applies beyond sorting. Beside the code is a concrete example:
+increment a natural number, then interpret it as an integer. That agrees with
+first interpreting it and then adding one.
 
-Here is the useful part: after the compiler checks the proof, users of this
-package do not need to inspect its body. They need its type, which tells them
-exactly what it establishes. The proof can be long; the interface stays small.
+Nat and Int are the runtime and meaning types; ofNat is decode. The top and
+bottom arrows are impl and spec. The commutes field contains the proof of their
+agreement. The structure is generic. Once that proof is checked, clients use its
+type without inspecting its body.
 
-## 7. Compose through the checked interface
+## 7. Sort, then take the first element
 
 Target: 3:15–4:10.
 
-```tex
-\begin{gathered}
-\mathit{left},\mathit{right}:\operatorname{Square}\,A\,B\qquad
-\mathit{sameSpec}:\mathit{left.spec}=\mathit{right.spec}\\[0.3em]
-\mathit{result}=\operatorname{choose}(\mathit{test},\mathit{left},\mathit{right},\mathit{sameSpec}):\operatorname{Square}\,A\,B\\[0.3em]
-\mathit{result.spec}=\mathit{left.spec}\\[0.3em]
-\mathit{result.impl}(x)=\begin{cases}
-\mathit{left.impl}(x)&\text{if }\mathit{test}(x)\\
-\mathit{right.impl}(x)&\text{otherwise}
-\end{cases}
-\end{gathered}
+```lean
+def maybeHead (xs : Array T) : Option T := xs[0]?
 ```
 
 **Say**
 
-These are the types we need to combine two squares. The test selects a branch;
-both squares connect the same representations. We also supply evidence that
-their specifications agree, because matching input and output types alone do
-not mean they perform the same job.
+Back to sorting. Add one small operation: maybeHead returns the first element,
+or none for an empty array. Its list specification is List.head?. Both sides
+return the same optional value, so the rightmost vertical arrow is identity.
 
-Choose returns another square, including its commuting proof. Its public laws
-also tell us which computation it builds: the specification stays the same, and
-the implementation selects the requested branch. Those equations are themselves
-types of checked proofs. We use them without opening their proof bodies, either
-component proof, or the combinator's proof. This is encapsulation applied to
-correctness arguments.
+The two squares share the middle array-to-list conversion. Their boundaries
+match, so we can put them together. The composed implementation sorts and then
+takes the head; the composed specification does the same with lists.
 
-Someone must establish the component laws and verify the combinator once. After
-that, every caller can build on those interfaces without reviewing those proofs
-again. The full implementation is in the companion file, not on this slide.
+A reusable composition operation constructs the outer proof from the two
+component proofs. We only need their types and the operation's checked laws:
+implementations compose and specifications compose. No proof bodies need to be
+opened. We still owe the sorting proof; the head square is checked in the companion.
 
-## 8. Build customSort and its proof together
+## 8. The result is another checked square
 
 Target: 4:10–4:40.
 
 ```lean
-def verifiedSort :=
-  choose (fun (xs : Array T) => xs.size < 16)
-    (insertionSquare) (mergeSquare) (sameSpec)
+noncomputable def greatest (key : T → Int) :=
+  compose (maybeHeadSquare) (sortSquare (key))
 ```
 
-```text
-(verifiedSort.impl (xs)).toList = sortSpec (xs.toList)
+```tex
+\mathit{greatest}(key).\mathit{impl}
+=\operatorname{maybeHead}\circ\operatorname{customSort}(key)
 ```
 
 **Say**
 
-Both sorting packages specify sortSpec, so their agreement is immediate.
-Supply them and the size test. The result contains our adaptive implementation
-and its commuting proof. We have assembled a larger correct program without
-opening either sorting proof.
+Compose the sorting square with the head square. Since the order is descending,
+this returns the earliest record with greatest key, or none for empty input.
+It is an example of composition, not a claim that sorting is the fastest way
+to find a maximum.
 
-The result has the same generic Square interface. Another combinator can use
-it in exactly the same way, without inspecting the proof we just constructed.
-That is the bottom-up approach behind Felix and conaled: checked components
-whose correctness arguments remain encapsulated as the program grows.
+The result is another Square, carrying the composed implementation, specification,
+and proof. We can reuse it without inspecting that proof. This is the bottom-up
+approach behind Felix and conaled: build larger programs from checked pieces
+while keeping their correctness arguments encapsulated.

@@ -93,3 +93,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .short-deck[data-outline-frame="4"] .caption { font-size: 21px; }
 
 .reveal .interface-laws { font-size: 22px; }
+.record-example { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+.record-example > * { min-width: 0; }
+.record-example .code-panel pre { font-size: 20px; line-height: 1.35; }
+.concrete-square .example-label { font-size: 18px; text-align: center; color: var(--muted); }
+.short-deck .example-diagram { height: 260px; }
+.record-example .math.law { font-size: 18px; }

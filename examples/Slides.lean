@@ -57,30 +57,31 @@ def descending (key : T → Int) (ys : List T) : Prop :=
 def stable (key : T → Int) (xs ys : List T) : Prop :=
   ∀ k, ys.filter (fun x => key (x) == k) = xs.filter (fun x => key (x) == k)
 
--- BEGIN 4-1
-def sortContract (key : T → Int) (xs ys : List T) : Prop :=
-  sameValues (xs) (ys) ∧
-  descending (key) (ys) ∧
-  stable (key) (xs) (ys)
--- END 4-1
+-- Logical choice with an explicit existence-and-uniqueness obligation.
+-- This is a generic operation, not a second sorting specification.
+class UniqueSolution {V : Type} (condition : V → Prop) : Prop where
+  existsUnique : ∃ x, condition (x) ∧ ∀ y, condition (y) → y = x
 
--- Existence and uniqueness are obligations, not established by this file.
-noncomputable def specification (key : T → Int)
-    (existsUnique : ∀ xs, ∃ ys, sortContract (key) (xs) (ys) ∧
-      ∀ zs, sortContract (key) (xs) (zs) → zs = ys)
-    (xs : List T) : List T :=
-  Classical.choose (existsUnique (xs))
+noncomputable def theUnique {V : Type} (condition : V → Prop)
+    [proof : UniqueSolution condition] : V :=
+  Classical.choose (proof.existsUnique)
 
--- Standard Lean composition notation, and the equivalence of the two slide laws.
+-- The presentation does not prove this existence/uniqueness assumption.
+section Specification
+variable [∀ (key : T → Int) (xs : List T), UniqueSolution
+  (fun ys => sameValues (xs) (ys) ∧ descending (key) (ys) ∧ stable (key) (xs) (ys))]
+
+-- BEGIN 4-0
+noncomputable def sortSpec (key : T → Int) (xs : List T) : List T :=
+  theUnique (fun ys =>
+    sameValues (xs) (ys) ∧
+    descending (key) (ys) ∧
+    stable (key) (xs) (ys))
+-- END 4-0
+end Specification
+
 theorem composition_apply {A B C : Type} (f : B → C) (g : A → B) (x : A) :
     (f ∘ g) (x) = f (g (x)) := rfl
-
-theorem square_forms (key : T → Int) (sortSpec : List T → List T) :
-    (Array.toList ∘ customSort (key) = sortSpec ∘ Array.toList) ↔
-    (∀ xs, (customSort (key) (xs)).toList = sortSpec (xs.toList)) := by
-  constructor
-  · intro h xs; exact congrFun (h) (xs)
-  · intro h; exact funext (h)
 
 -- BEGIN 6-0
 structure Rep where
@@ -91,74 +92,78 @@ structure Rep where
 structure Square (A B : Rep) where
   impl : A.Runtime → B.Runtime
   spec : A.Meaning → B.Meaning
-  commutes : ∀ x, B.decode (impl (x)) = spec (A.decode (x))
+  commutes : ∀ x,
+    B.decode (impl (x)) =
+      spec (A.decode (x))
 -- END 6-0
 
-variable {A B : Rep}
--- Either implementation may be chosen only when their specifications agree.
+variable {A B C : Rep}
+
+-- The generic sequential combinator, matching conaled's composition order.
+def compose (second : Square B C) (first : Square A B) : Square A C where
+  impl := second.impl ∘ first.impl
+  spec := second.spec ∘ first.spec
+  commutes := fun x =>
+    (second.commutes (first.impl (x))).trans
+      (congrArg (second.spec) (first.commutes (x)))
+
+theorem compose_spec (second : Square B C) (first : Square A B) :
+    (compose (second) (first)).spec = second.spec ∘ first.spec := rfl
+
+theorem compose_impl (second : Square B C) (first : Square A B) :
+    (compose (second) (first)).impl = second.impl ∘ first.impl := rfl
+
+-- Concrete non-sorting square pictured beside the generic record on slide 6.
+abbrev naturals : Rep := ⟨Nat, Int, Int.ofNat⟩
+def incrementSquare : Square naturals naturals where
+  impl := Nat.succ
+  spec := fun n => n + 1
+  commutes := by intro n; simp [naturals]
+
+abbrev listRep (T : Type) : Rep := ⟨Array T, List T, Array.toList⟩
+abbrev optionRep (T : Type) : Rep := ⟨Option T, Option T, id⟩
+
 -- BEGIN 7-0
-def choose (test : A.Runtime → Bool) (left right : Square A B)
-    (sameSpec : left.spec = right.spec) : Square A B where
-  impl := fun x => if test (x) then left.impl (x) else right.impl (x)
-  spec := left.spec
-  commutes := by
-    intro x
-    by_cases h : test (x) = true
-    · simpa [h] using left.commutes (x)
-    · simpa [h, sameSpec] using right.commutes (x)
+def maybeHead (xs : Array T) : Option T := xs[0]?
 -- END 7-0
 
--- Public interface laws: clients can use these without unfolding choose.
-theorem choose_spec (test : A.Runtime → Bool) (left right : Square A B)
-    (sameSpec : left.spec = right.spec) :
-    (choose (test) (left) (right) (sameSpec)).spec = left.spec := rfl
+def maybeHeadSquare : Square (listRep T) (optionRep T) where
+  impl := maybeHead
+  spec := List.head?
+  commutes := by intro xs; simp [maybeHead, optionRep, List.head?_eq_getElem?]
 
-theorem choose_impl (test : A.Runtime → Bool) (left right : Square A B)
-    (sameSpec : left.spec = right.spec) (x : A.Runtime) :
-    (choose (test) (left) (right) (sameSpec)).impl (x) =
-      if test (x) then left.impl (x) else right.impl (x) := rfl
+section Greatest
+variable [∀ (key : T → Int) (xs : List T), UniqueSolution
+  (fun ys => sameValues (xs) (ys) ∧ descending (key) (ys) ∧ stable (key) (xs) (ys))]
 
--- Sorting is an instance of the generic representation, not a separate structure.
-abbrev listRep (T : Type) : Rep := ⟨Array T, List T, Array.toList⟩
+-- A component proof is an explicit input; no proof of sorting is claimed here.
+variable (sortCorrect : ∀ (key : T → Int) (xs : Array T),
+  (customSort (key) (xs)).toList = sortSpec (key) (xs.toList))
 
-section Sorting
-variable (insertionSquare mergeSquare : Square (listRep T) (listRep T))
-variable (sameSpec : insertionSquare.spec = mergeSquare.spec)
+noncomputable def checkedSort (key : T → Int) : Square (listRep T) (listRep T) where
+  impl := customSort (key)
+  spec := sortSpec (key)
+  commutes := sortCorrect (key)
+
+-- Keep the supplied component proof out of the projected call site.
+local notation "sortSquare" => checkedSort (sortCorrect)
+
 -- BEGIN 8-0
-def verifiedSort :=
-  choose (fun (xs : Array T) => xs.size < 16)
-    (insertionSquare) (mergeSquare) (sameSpec)
+noncomputable def greatest (key : T → Int) :=
+  compose (maybeHeadSquare) (sortSquare (key))
 -- END 8-0
 
-variable (sortSpec : List T → List T) (key : T → Int)
-variable (insertionCorrect : ∀ xs,
-  (insertionSort (key) (xs)).toList = sortSpec (xs.toList))
-variable (mergeCorrect : ∀ xs,
-  (mergeSort (key) (xs)).toList = sortSpec (xs.toList))
+theorem greatest_impl (key : T → Int) :
+    (greatest (sortCorrect) (key)).impl = maybeHead ∘ customSort (key) := rfl
 
-def certifiedInsertion : Square (listRep T) (listRep T) :=
-  ⟨insertionSort (key), sortSpec, insertionCorrect⟩
-def certifiedMerge : Square (listRep T) (listRep T) :=
-  ⟨mergeSort (key), sortSpec, mergeCorrect⟩
+theorem greatest_spec (key : T → Int) :
+    (greatest (sortCorrect) (key)).spec = List.head? ∘ sortSpec (key) := rfl
 
-include insertionCorrect mergeCorrect
-theorem customSort_correct (xs : Array T) :
-    (customSort (key) (xs)).toList = sortSpec (xs.toList) := by
-  simpa [verifiedSort, choose, certifiedInsertion, certifiedMerge, customSort, listRep] using
-    (verifiedSort
-      (certifiedInsertion (sortSpec) (key) (insertionCorrect))
-      (certifiedMerge (sortSpec) (key) (mergeCorrect)) (rfl)).commutes (xs)
-end Sorting
-
--- A non-sorting instance checks that the interface permits different input and
--- output carriers and non-identity representation maps.
-abbrev counted : Rep := ⟨Nat, Int, Int.ofNat⟩
-abbrev logical : Rep := ⟨Bool, Prop, fun b => b = true⟩
-def alwaysTrue : Square counted logical where
-  impl := fun _ => true
-  spec := fun _ => True
-  commutes := fun _ => propext (by simp)
-example : (choose (fun (n : Nat) => n < 3) (alwaysTrue) (alwaysTrue) (rfl)).impl (4) = true := rfl
+theorem greatest_correct (key : T → Int) (xs : Array T) :
+    (greatest (sortCorrect) (key)).impl (xs) =
+      (List.head? ∘ sortSpec (key)) (xs.toList) :=
+  (greatest (sortCorrect) (key)).commutes (xs)
+end Greatest
 
 -- Executable regression examples only; these are not universal sorting proofs.
 #guard customSort (id) (#[]) = #[]

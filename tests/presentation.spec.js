@@ -13,7 +13,7 @@ test('the short deck advances without animation and keeps speech off the project
   await page.keyboard.press('Space');
   await expect(page.locator('section.present')).toHaveAttribute('id', 'reference');
   await page.evaluate(() => window.Reveal.slide(7));
-  await expect(page.locator('section.present')).toContainText('choose (fun (xs : Array T)');
+  await expect(page.locator('section.present')).toContainText('compose (maybeHeadSquare) (sortSquare (key))');
   const colors = await page.locator('#review .shiki span[style]').evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).color))]);
   expect(colors.length, 'Lean keywords and identifiers should have distinct colors').toBeGreaterThan(1);
   expect(errors).toEqual([]);
@@ -38,7 +38,7 @@ test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) =
     const violations = await current.evaluate((slide) => {
       const bounds = slide.getBoundingClientRect();
       const problems = [];
-      for (const node of slide.querySelectorAll('.content > *, h2, pre code')) {
+      for (const node of slide.querySelectorAll('.content > *, .record-example > *, .record-example .diagram, .record-example .math, h2, pre code')) {
         const rect = node.getBoundingClientRect();
         if (rect.bottom > bounds.bottom + 1 || rect.right > bounds.right + 1 || rect.left < bounds.left - 1) problems.push(`${node.className || node.tagName} exceeds slide`);
         if (node.scrollWidth > node.clientWidth + 2) problems.push(`${node.tagName} has horizontal overflow`);
@@ -53,7 +53,7 @@ test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) =
       return problems;
     });
     expect(violations, `slide ${index + 1}`).toEqual([]);
-    if (await current.locator('.diagram').count()) {
+    if (await current.locator('.content > .diagram').count()) {
       const box = await current.locator('.diagram').boundingBox();
       diagramTop ??= box.y;
       expect(Math.abs(box.y - diagramTop), 'diagrams should not shift between reveals').toBeLessThan(1);
