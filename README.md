@@ -103,8 +103,10 @@ stores implementation, specification, and their commuting proof. The generic
 conditional combinator takes two squares plus a proof that their specifications
 agree. Sorting instantiates this with array-to-list representations.
 The example uses descriptive field names and a conditional teaching API.
-The composition slide shows the public types rather than the proof tactics:
-callers use the checked interface without inspecting proof bodies. The complete
+The composition slide shows the public types and checked behavior laws:
+callers use the checked interface without inspecting proof bodies. The
+`choose_spec` and `choose_impl` laws establish the chosen specification and
+implementation behavior; `Square A B` alone would not determine those fields. The complete
 combinator proof remains in `examples/Slides.lean`. Lean syntax uses
 capitalized type parameters and parenthesized arguments, with Lean's required
 space before each argument. Highlighting uses [Shiki's Lean grammar](https://shiki.style/languages)

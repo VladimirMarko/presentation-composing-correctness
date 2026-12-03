@@ -91,3 +91,5 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .short-deck[data-outline-frame="4"] .content { gap: 13px; }
 .short-deck[data-outline-frame="4"] .code-panel { padding-top: 5px; padding-bottom: 5px; }
 .short-deck[data-outline-frame="4"] .caption { font-size: 21px; }
+
+.reveal .interface-laws { font-size: 22px; }

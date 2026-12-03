@@ -165,17 +165,21 @@ Here is the useful part: after the compiler checks the proof, users of this
 package do not need to inspect its body. They need its type, which tells them
 exactly what it establishes. The proof can be long; the interface stays small.
 
-## 7. Compose using the types
+## 7. Compose through the checked interface
 
 Target: 3:15–4:10.
 
 ```tex
-\begin{aligned}
-\mathit{left},\mathit{right}&:\operatorname{Square}\,A\,B\\
-\mathit{sameSpec}&:\mathit{left.spec}=\mathit{right.spec}\\[0.5em]
-\operatorname{choose}(\mathit{test},\mathit{left},\mathit{right},\mathit{sameSpec})
-&:\operatorname{Square}\,A\,B
-\end{aligned}
+\begin{gathered}
+\mathit{left},\mathit{right}:\operatorname{Square}\,A\,B\qquad
+\mathit{sameSpec}:\mathit{left.spec}=\mathit{right.spec}\\[0.3em]
+\mathit{result}=\operatorname{choose}(\mathit{test},\mathit{left},\mathit{right},\mathit{sameSpec}):\operatorname{Square}\,A\,B\\[0.3em]
+\mathit{result.spec}=\mathit{left.spec}\\[0.3em]
+\mathit{result.impl}(x)=\begin{cases}
+\mathit{left.impl}(x)&\text{if }\mathit{test}(x)\\
+\mathit{right.impl}(x)&\text{otherwise}
+\end{cases}
+\end{gathered}
 ```
 
 **Say**
@@ -185,9 +189,12 @@ both squares connect the same representations. We also supply evidence that
 their specifications agree, because matching input and output types alone do
 not mean they perform the same job.
 
-Choose returns another square, including its commuting proof. To use it, we do
-not open either component proof or the combinator's proof. Their checked types
-are enough. This is encapsulation applied to correctness arguments.
+Choose returns another square, including its commuting proof. Its public laws
+also tell us which computation it builds: the specification stays the same, and
+the implementation selects the requested branch. Those equations are themselves
+types of checked proofs. We use them without opening their proof bodies, either
+component proof, or the combinator's proof. This is encapsulation applied to
+correctness arguments.
 
 Someone must establish the component laws and verify the combinator once. After
 that, every caller can build on those interfaces without reviewing those proofs

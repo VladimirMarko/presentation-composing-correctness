@@ -29,7 +29,7 @@ export function renderSlides(frames) {
     slide(4,'specification',math(4)+block(4,1,'compact')+caption('Same records and counts; descending keys; ties retain input order.')+caption('Fix key from here on. In Lean, ∧ means “and”.')),
     slide(5,'square',diagram(['customSort (key)'],'custom')+math(5,0,'law')+law(5,1)+math(5,2,'composition-definition')),
     slide(6,'package',block(6,0,'compact')+caption('Check the proof once. Use its type; leave its body encapsulated.')+caption('For sorting: Array T → List T, connected by toList.')),
-    slide(7,'composition',diagram(['left.impl','right.impl'],'branches')+math(7)+caption('test: A.Runtime → Bool. No proof bodies need to be opened.')),
+    slide(7,'composition',diagram(['left.impl','right.impl'],'branches')+math(7,0,'interface-laws')+caption('test: A.Runtime → Bool. Use the checked laws, not their proof bodies.')),
     slide(8,'verified-sort',diagram(['verifiedSort.impl'],'result')+block(8,0,'compact')+law(8,1)+caption('Another checked square. Reuse it without inspecting its proof.')),
   ].join('\n');
 }

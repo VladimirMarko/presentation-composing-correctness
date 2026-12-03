@@ -108,6 +108,16 @@ def choose (test : A.Runtime → Bool) (left right : Square A B)
     · simpa [h, sameSpec] using right.commutes (x)
 -- END 7-0
 
+-- Public interface laws: clients can use these without unfolding choose.
+theorem choose_spec (test : A.Runtime → Bool) (left right : Square A B)
+    (sameSpec : left.spec = right.spec) :
+    (choose (test) (left) (right) (sameSpec)).spec = left.spec := rfl
+
+theorem choose_impl (test : A.Runtime → Bool) (left right : Square A B)
+    (sameSpec : left.spec = right.spec) (x : A.Runtime) :
+    (choose (test) (left) (right) (sameSpec)).impl (x) =
+      if test (x) then left.impl (x) else right.impl (x) := rfl
+
 -- Sorting is an instance of the generic representation, not a separate structure.
 abbrev listRep (T : Type) : Rep := ⟨Array T, List T, Array.toList⟩
 
