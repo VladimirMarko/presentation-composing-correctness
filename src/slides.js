@@ -28,8 +28,8 @@ export function renderSlides(frames) {
     slide(3,'proof',block(3,0,'compact')+block(3,1,'compact','Lean · unfinished proof')+caption('<code>sorry</code> marks missing proof. Lean warns but accepts the placeholder.')),
     slide(4,'specification',math(4)+block(4,1,'compact')+caption('Same records and counts; descending keys; ties retain input order.')+caption('Fix key from here on. In Lean, ∧ means “and”.')),
     slide(5,'square',diagram(['customSort (key)'],'custom')+math(5,0,'law')+law(5,1)+math(5,2,'composition-definition')),
-    slide(6,'package',block(6,0,'compact')+caption('Rep connects runtime data to its meaning. A and B may differ.')+caption('For sorting: Array T → List T, connected by toList.')),
-    slide(7,'composition',diagram(['left.impl','right.impl'],'branches')+block(7,0,'compact branch-code')),
-    slide(8,'verified-sort',diagram(['verifiedSort.impl'],'result')+block(8,0,'compact')+law(8,1)+caption('Felix / conaled: build programs and their proofs together.')),
+    slide(6,'package',block(6,0,'compact')+caption('Check the proof once. Use its type; leave its body encapsulated.')+caption('For sorting: Array T → List T, connected by toList.')),
+    slide(7,'composition',diagram(['left.impl','right.impl'],'branches')+math(7)+caption('test: A.Runtime → Bool. No proof bodies need to be opened.')),
+    slide(8,'verified-sort',diagram(['verifiedSort.impl'],'result')+block(8,0,'compact')+law(8,1)+caption('Another checked square. Reuse it without inspecting its proof.')),
   ].join('\n');
 }

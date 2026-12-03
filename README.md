@@ -102,7 +102,10 @@ The example follows conaled’s [Square and copair construction](../conaled/Squa
 stores implementation, specification, and their commuting proof. The generic
 conditional combinator takes two squares plus a proof that their specifications
 agree. Sorting instantiates this with array-to-list representations.
-The example uses descriptive field names and a conditional teaching API. Lean syntax uses
+The example uses descriptive field names and a conditional teaching API.
+The composition slide shows the public types rather than the proof tactics:
+callers use the checked interface without inspecting proof bodies. The complete
+combinator proof remains in `examples/Slides.lean`. Lean syntax uses
 capitalized type parameters and parenthesized arguments, with Lean's required
 space before each argument. Highlighting uses [Shiki's Lean grammar](https://shiki.style/languages)
 with a locally bundled light theme.

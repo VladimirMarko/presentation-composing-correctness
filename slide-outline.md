@@ -139,7 +139,7 @@ same law at an input. That is a commutative square. We have
 written the obligation for the whole dispatcher. To establish it, we will
 build from checked squares for its two components.
 
-## 6. Package each component with its proof
+## 6. Package the proof behind an interface
 
 Target: 2:45–3:15.
 
@@ -157,41 +157,41 @@ structure Square (A B : Rep) where
 
 **Say**
 
-Now generalize. A representation pairs a runtime type with a type describing
-its meaning, and a function connecting them. A square has an implementation,
-a specification, and a proof that their two routes agree.
+A representation connects runtime data to its meaning. A square packages an
+implementation, a specification, and a proof of their compatibility. A and B
+can be different representations; sorting is just one instance.
 
-Nothing here mentions sorting. A and B can be different representations. For
-our example both have arrays at runtime, lists as meaning, and toList as the
-connection. Package each component sort in this same generic structure.
+Here is the useful part: after the compiler checks the proof, users of this
+package do not need to inspect its body. They need its type, which tells them
+exactly what it establishes. The proof can be long; the interface stays small.
 
-## 7. Choose between two checked squares
+## 7. Compose using the types
 
 Target: 3:15–4:10.
 
-```lean
-def choose (test : A.Runtime → Bool) (left right : Square A B)
-    (sameSpec : left.spec = right.spec) : Square A B where
-  impl := fun x => if test (x) then left.impl (x) else right.impl (x)
-  spec := left.spec
-  commutes := by
-    intro x
-    by_cases h : test (x) = true
-    · simpa [h] using left.commutes (x)
-    · simpa [h, sameSpec] using right.commutes (x)
+```tex
+\begin{aligned}
+\mathit{left},\mathit{right}&:\operatorname{Square}\,A\,B\\
+\mathit{sameSpec}&:\mathit{left.spec}=\mathit{right.spec}\\[0.5em]
+\operatorname{choose}(\mathit{test},\mathit{left},\mathit{right},\mathit{sameSpec})
+&:\operatorname{Square}\,A\,B
+\end{aligned}
 ```
 
 **Say**
 
-The combinator takes a test and two squares between the same representations.
-It also requires a proof that their specifications agree. That requirement is
-explicit now: two squares with matching input and output types can still do
-different jobs.
+These are the types we need to combine two squares. The test selects a branch;
+both squares connect the same representations. We also supply evidence that
+their specifications agree, because matching input and output types alone do
+not mean they perform the same job.
 
-Choose a branch for the implementation and keep the common specification. The
-proof makes the same case split. In the true case, use the left square's proof.
-In the false case, use the right proof and the agreement of the specifications.
-This argument works for any representations, not just arrays and sorting.
+Choose returns another square, including its commuting proof. To use it, we do
+not open either component proof or the combinator's proof. Their checked types
+are enough. This is encapsulation applied to correctness arguments.
+
+Someone must establish the component laws and verify the combinator once. After
+that, every caller can build on those interfaces without reviewing those proofs
+again. The full implementation is in the companion file, not on this slide.
 
 ## 8. Build customSort and its proof together
 
@@ -209,12 +209,12 @@ def verifiedSort :=
 
 **Say**
 
-For our two sorting packages, both specifications are sortSpec, so their
-agreement is immediate. Supply them and the size test. We get the adaptive
-implementation together with its commuting proof. The companion file checks
-that this gives the original customSort law, assuming the component proofs.
+Both sorting packages specify sortSpec, so their agreement is immediate.
+Supply them and the size test. The result contains our adaptive implementation
+and its commuting proof. We have assembled a larger correct program without
+opening either sorting proof.
 
-This is the bottom-up approach behind Felix and conaled: reusable constructions
-build programs and their proofs together. The representations and square are
-generic; sorting is one instance. Correctness remains relative to the
-specification we actually wrote.
+The result has the same generic Square interface. Another combinator can use
+it in exactly the same way, without inspecting the proof we just constructed.
+That is the bottom-up approach behind Felix and conaled: checked components
+whose correctness arguments remain encapsulated as the program grows.
