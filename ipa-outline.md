@@ -309,6 +309,10 @@ structure Square (A B : Rep) where
 \operatorname{ofNat}(\operatorname{succ}(n))=\operatorname{ofNat}(n)+1
 ```
 
+```tex
+\operatorname{ofNat}\circ\operatorname{succ}=(+1)\circ\operatorname{ofNat}
+```
+
 **Say**
 
 Generalize the sorting picture. A Rep contains a runtime type, a meaning type,
@@ -318,6 +322,9 @@ Beside the code is a different example: increment a natural number, then
 interpret it as an integer; or interpret it first and add one. Point to the
 types, the decoder arrows, and the two horizontal functions while reading
 their corresponding fields.
+
+The second equation states the same law using composition, as on the previous
+slide. Here (+1) means the function that adds one.
 
 The proof is a field too. Once it has been checked, users need its type, not its
 implementation. This is an ordinary software interface idea applied to proofs.
