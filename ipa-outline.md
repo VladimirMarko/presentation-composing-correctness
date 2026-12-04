@@ -119,17 +119,21 @@ Source: [E. W. Dijkstra, Notes on Structured Programming, EWD249, p. 7](https://
 
 ## 7. Bubble sort should be simple, right?
 
-Target: 3:45–4:00.
+Target: 3:45–4:15.
 
 **Say**
 
 Maybe we can compare our function with a reference that is easy to understand.
-Bubble sort is just two loops and some swaps, right? Leave its body blurred for
-a moment, then reveal it on the next slide.
+Press Play. The numbers are keys; the colors distinguish the records. Compare
+neighbors and swap if the right key is greater. Repeat until a full pass makes
+no swaps. Equal keys keep their input order.
+
+The idea is simple. Now let us see what happens when we write the indices and
+loop bounds.
 
 ## 8. Start with a reference implementation
 
-Target: 4:00–4:45.
+Target: 4:15–4:45.
 
 ```lean
 def bubbleSort [Inhabited T] (key : T → Int)
@@ -144,17 +148,14 @@ def bubbleSort [Inhabited T] (key : T → Int)
 
 **Say**
 
-An easy-to-read reference might give us something precise to compare against.
-How about bubble sort? Two loops, adjacent comparisons, and swaps.
+The same adjacent swaps, but now we must get the bounds right. This version
+uses a fixed number of passes and skips the sorted suffix, instead of stopping
+after a pass with no swaps.
 
-Walk through one pass: when the next record has a higher priority, swap it left.
-Equal priorities are never swapped. The intended order is descending and stable.
-
-Even this needs care: the loop bounds, indexing, and preservation of all records.
-The exclamation mark denotes checked indexing that can panic; the bounds here
-keep both indices valid. We are not going to prove these loops during the talk.
-The reference gives us a precise comparison, but it has not removed the need
-for a correctness argument.
+The exclamation mark denotes indexing that can panic; the bounds here keep both
+indices valid. We still need to justify the loops and preservation of records.
+The reference makes the comparison precise, but it needs a correctness argument
+too.
 
 ## 9. State the claim; supply its proof
 

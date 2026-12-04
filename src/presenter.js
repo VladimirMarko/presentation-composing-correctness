@@ -19,6 +19,7 @@ function activeDeck() {
 
 function copySlide(slide, target, fragment) {
   const container = $(`${target} .slides`);
+  const focusedAction = container.contains(document.activeElement) ? document.activeElement.dataset.bubbleAction : null;
   container.replaceChildren();
   if (!slide) return;
   const copy = slide.cloneNode(true);
@@ -41,13 +42,16 @@ function copySlide(slide, target, fragment) {
     node.classList.toggle('visible', index <= fragment);
     node.classList.toggle('current-fragment', index === fragment);
   });
+  if (target === '#upcoming-slide') copy.querySelectorAll('[data-bubble-action]').forEach(button => { button.disabled = true; });
   container.append(copy);
+  if (focusedAction) container.querySelector(`[data-bubble-action="${focusedAction}"]`)?.focus({ preventScroll: true });
 }
 
 function render() {
   if (!deck) return;
   const { h, v, f = -1 } = deck.getIndices();
-  const state = `${h}/${v}/${f}`;
+  const revision = deck.getCurrentSlide()?.querySelector('.bubble-sort')?.dataset.animationRevision ?? '';
+  const state = `${h}/${v}/${f}/${revision}`;
   if (signature === state) return;
   signature = state;
   const current = deck.getCurrentSlide();
@@ -75,6 +79,14 @@ function connect() {
   if (!deck) $('#status').textContent = 'Open this view with S from the presentation. Reconnecting when the deck is ready…';
   render();
 }
+
+// Preview controls act on the live slide; cloned buttons have no local handlers.
+$('#current-slide').addEventListener('click', event => {
+  const action = event.target.closest('[data-bubble-action]')?.dataset.bubbleAction;
+  if (!action) return;
+  deck?.getCurrentSlide().querySelector(`[data-bubble-action="${action}"]`)?.click();
+  render();
+});
 
 function navigate(direction) {
   connect();

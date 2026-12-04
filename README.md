@@ -48,6 +48,8 @@ main talk uses highlighted Lean and descending stable sorting.
 - `Esc`: slide overview.
 - `F`: fullscreen.
 - `S`: open the presenter window. Allow its popup.
+- IPA slide 7: Play/Pause, Step, and Reset control the bubble-sort animation.
+  It pauses on leaving the slide; the same controls work in the current presenter preview.
 - In the presenter: arrow keys or Previous/Next move the main presentation.
   Current/upcoming previews and spoken notes follow the main deck.
 - Start timer begins timing; Pause freezes it; Reset returns to zero and stops it.

@@ -140,3 +140,24 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .version-picker a { color: var(--ink); font-size: 22px; text-underline-offset: 4px; }
 .version-picker a:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
 .version-picker p { margin: 8px 0 0; color: var(--muted); }
+
+.bubble-sort { width: 100%; }
+.reveal .bubble-rule { font-size: 30px; text-align: center; }
+.bubble-track { position: relative; width: 552px; height: 120px; margin: 48px auto 36px; }
+.bubble-record {
+  position: absolute; top: 0; left: 0; width: 120px; height: 120px;
+  border: 2px solid var(--line); border-radius: 5px; background: var(--paper);
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  font-size: 42px; transition: transform 320ms ease-in-out;
+}
+.bubble-color { width: 20px; height: 20px; background: var(--record-color); }
+.bubble-record.comparing { border-color: var(--ink); background: #f4f4f4; }
+.reveal .bubble-status { font-size: 27px; text-align: center; min-height: 42px; }
+.bubble-toolbar { display: flex; align-items: center; justify-content: space-between; margin: 40px auto 0; max-width: 700px; }
+.bubble-pass { font-size: 23px; color: var(--muted); }
+.bubble-controls { display: flex; gap: 12px; }
+.bubble-controls button { font: inherit; font-size: 23px; color: var(--ink); background: white; border: 1px solid #888; border-radius: 4px; padding: 8px 22px; cursor: pointer; }
+.bubble-controls button:disabled { opacity: .45; cursor: default; }
+.bubble-controls button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .bubble-record { transition: none; } }
+@media print { .bubble-toolbar { display: none; } }

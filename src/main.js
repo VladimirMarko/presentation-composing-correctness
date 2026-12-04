@@ -1,3 +1,4 @@
+import { mountBubbleSort } from './bubble-sort.js';
 import Reveal from 'reveal.js';
 import 'reveal.js/reveal.css';
 import './style.css';
@@ -54,6 +55,7 @@ if (!version) {
   // Expose the supported Reveal API for local presenter tooling and browser checks.
   window.Reveal = deck;
   await deck.initialize();
+  if (ipa) mountBubbleSort(deck);
   let presenter;
   deck.addKeyBinding({ keyCode: 83, key: 'S', description: 'Open presenter view' }, () => {
     if (presenter && !presenter.closed) { presenter.focus(); return; }

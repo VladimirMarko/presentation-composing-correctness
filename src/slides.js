@@ -1,5 +1,6 @@
 import { escapeHtml as esc } from './outline.js';
 import { typeset } from './math.js';
+import { renderBubbleSort } from './bubble-sort.js';
 import { highlightLean } from './highlight.js';
 
 export function renderSlides(frames, { ipa = false } = {}) {
@@ -38,7 +39,7 @@ export function renderSlides(frames, { ipa = false } = {}) {
     slide(4,'type',block(4,0,'compact')),
     slide(5,'counterexamples',block(5,0,'compact')+block(5,1,'compact')+block(5,2,'compact')),
     slide(6,'testing','<blockquote>Program testing can be used to show the presence of bugs, but never to show their absence!</blockquote><p class="attribution">E. W. Dijkstra · 1969 · <a href="https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD249/EWD249.html">Notes on Structured Programming, p. 7</a></p>'+caption('Passing examples do not establish correctness for every input.')),
-    slide(7,'reference-preview',block(8,0,'compact concealed preview-reference')),
+    slide(7,'reference-preview',ipa ? renderBubbleSort() : block(8,0,'compact concealed preview-reference')),
     slide(8,'reference',block(8,0,'compact')),
     slide(9,'proof',block(9,0,'compact')+block(9,1,'compact','Lean · unfinished proof')+caption('<strong>Curry–Howard correspondence:</strong><br>Proposition = type. Proof = value of that type.<br><code>sorry</code> is a missing proof, not evidence.')),
     slide(10,'contract','<ul class="talk-list"><li>Keep every record, with its multiplicity.</li><li>Order keys from greatest to least.</li><li>For stability, preserve the input order of equal keys.</li></ul>' + block(10,0,'tie-code','Input · key reads the second component') + block(10,1,'tie-code','Sorted, but not stable') + block(10,2,'tie-code','Sorted and stable')),
