@@ -52,7 +52,7 @@ export function renderSlides(frames, { ipa = false } = {}) {
     slide(11,'specification',block(11,0,'compact')+caption('<code>theUnique</code>: select the unique result satisfying these conditions.')+caption('Describe the result. An implementation supplies the algorithm.')),
     slide(12,'square',diagram('sort')+math(12,0,'law')+math(12,1,'composition-definition')),
     slide(13,'package',`<div class="record-example">${block(13,0,'compact')}<div class="concrete-square"><p class="example-label">A concrete example: increment</p>${increment()}${math(13,1,'law')}${ipa ? math(13,2,'law') : ''}</div></div>`+caption('Check the proof once. Use its type; leave its body encapsulated.')),
-    slide(14,'sort-package',diagram('sort','sort-package')+'<div class="component-squares">'+block(14,1,'compact')+block(14,0,'compact')+'</div>'+caption('<code>sortCorrect</code> is the component proof we must supply.')),
+    slide(14,'sort-package',diagram('sort','sort-package')+'<div class="component-squares">'+(ipa ? [0, 1] : [1, 0]).map(i => block(14,i,'compact')).join('')+'</div>'+caption('<code>sortCorrect</code> is the component proof we must supply.')),
     slide(15,'head',diagram('pair','head')+block(15,0,'compact')+caption('First element, or none for empty input.<br>The middle representations match.')),
     slide(16,'composition',diagram('pair','compose')+block(16,0,'compact','Lean · composition type')+caption('Compose the implementations, the specifications, and the proofs.')),
     slide(17,'verified-sort',diagram('result')+block(17,0,'compact')+caption('The result has the same interface as its components.')),
