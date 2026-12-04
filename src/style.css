@@ -123,3 +123,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .tie-code { padding-top: 0; padding-bottom: 0; }
 .tie-code .code-label { margin-bottom: 4px; }
 .tie-code pre { font-size: 23px; }
+
+.reflection-table { width: 100%; border-collapse: collapse; font-size: 26px; }
+.reveal .reflection-table th, .reveal .reflection-table td { width: 50%; text-align: left; vertical-align: top; padding: 18px 30px 18px 0; border-bottom: 1px solid var(--line); }
+.reflection-table th { font-weight: 500; }

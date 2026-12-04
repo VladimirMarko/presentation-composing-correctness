@@ -2,15 +2,20 @@ import Reveal from 'reveal.js';
 import 'reveal.js/reveal.css';
 import './style.css';
 import outline from '../slide-outline.md?raw';
+import ipaOutline from '../ipa-outline.md?raw';
 import { parseOutline } from './outline.js';
 import extendedOutline from '../extended-outline.md?raw';
 import { renderSlides as renderExtendedSlides } from './extended-slides.js';
 import { renderSlides } from './slides.js';
 
 const query = new URLSearchParams(location.search);
-const extended = query.get('extended') === '1';
-const frames = parseOutline(extended ? extendedOutline : outline, extended ? 21 : 19);
-document.querySelector('.slides').innerHTML = (extended ? renderExtendedSlides : renderSlides)(frames);
+const requestedVersion = query.get('version') ?? (query.get('extended') === '1' ? 'early-draft' : 'walkthrough');
+const version = ['walkthrough', 'ipa', 'early-draft'].includes(requestedVersion) ? requestedVersion : 'walkthrough';
+const extended = version === 'early-draft';
+const ipa = version === 'ipa';
+const frames = parseOutline(extended ? extendedOutline : ipa ? ipaOutline : outline, extended ? 21 : ipa ? 20 : 19);
+document.title = 'Correctness that composes · ' + ({ walkthrough: 'Walkthrough', ipa: 'IPA', 'early-draft': 'Early draft' })[version];
+document.querySelector('.slides').innerHTML = extended ? renderExtendedSlides(frames) : renderSlides(frames, { ipa });
 const deck = new Reveal({
   width: 1280,
   height: 720,

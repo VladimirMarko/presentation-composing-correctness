@@ -30,7 +30,7 @@ direnv exec . pnpm test
 direnv exec . pnpm export:pdf
 ```
 
-Tests use a separate local server on port 5174. PDF export builds the deck and
+Tests use a separate local server on port 5174. PDF export builds all named versions and
 uses port 4174 temporarily; both stop their servers when finished.
 
 The browser tools use `CHROMIUM_EXECUTABLE` when set, then `chromium` on `PATH`,
@@ -80,7 +80,7 @@ the shell hook installs the locked versions without updating the lock file.
 
 - Prose-only changes: inspect the affected text and links.
 - Lean examples: run `pnpm check:lean` with the pinned `lean-toolchain` (see README).
-  This checks exact projected snippets and the generic composition theorem; the
+  This checks exact projected snippets in both Walkthrough and IPA and the generic composition theorem; the
   component sorting proofs remain explicit assumptions. The isolated reference
   exercise must emit exactly its expected `sorry` warning; the core rejects warnings.
 - Outline code, renderer, or layout changes: run `pnpm test` and `pnpm build`,

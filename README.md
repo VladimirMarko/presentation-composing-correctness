@@ -8,6 +8,17 @@ specification, and a checked square. Sequential composition combines the sorting
 `maybeHead` to return the first record with greatest key, or `none` for empty input. Planned duration: 14:30 plus 30 seconds for a question or pacing variation; rehearse
 to confirm the pacing. Slides use plain styling and no animated transitions.
 
+## Versions
+
+- **Walkthrough**: the current narrative, preserved as the default.
+- **IPA**: a separate adaptation with an explicit introduction and critical reflection.
+- **Early draft**: the archived opening and older examples.
+
+Open [Walkthrough](http://127.0.0.1:5173/?version=walkthrough),
+[IPA](http://127.0.0.1:5173/?version=ipa), or
+[Early draft](http://127.0.0.1:5173/?version=early-draft) after starting the server.
+See [versions.md](versions.md) for the criteria mapping, timing, and file roles.
+
 ## Run the presentation
 
 From this repository:
@@ -59,16 +70,17 @@ direnv exec . pnpm preview
 ```
 
 The build is written to `dist/`; preview it at **http://127.0.0.1:4173/**.
-To export both PDF variants:
+To export all named versions:
 
 ```sh
 direnv exec . pnpm export:pdf
 ```
 
-- `dist/slides.pdf` preserves incremental reveal steps.
-- `dist/slides-complete.pdf` shows each slide with all its reveals visible.
+- `dist/walkthrough.pdf`: Walkthrough, 19 slides.
+- `dist/ipa.pdf`: IPA, 20 slides, ending with critical reflection.
+- `dist/early-draft.pdf`: Early draft with all fragments visible.
 
-The default talk has no fragments, so both exports contain the same nineteen slides.
+The existing `slides.pdf` and `slides-complete.pdf` files remain copies of Walkthrough.
 These are slide PDFs. The separate prose handout is [handout.md](handout.md).
 PDF export uses Chromium, supplied by the Nix shell on Linux. On macOS, install
 Playwright's browser once with `pnpm exec playwright install chromium`.
@@ -77,7 +89,9 @@ Playwright's browser once with `pnpm exec playwright install chromium`.
 
 | File | Purpose |
 |---|---|
-| [slide-outline.md](slide-outline.md) | Talk script, code examples, and speaker notes. |
+| [slide-outline.md](slide-outline.md) | Walkthrough script, code examples, and speaker notes. |
+| [ipa-outline.md](ipa-outline.md) | Separate IPA script and critical reflection. |
+| [versions.md](versions.md) | Version names and application of the IPA criteria. |
 | [extended-outline.md](extended-outline.md) | Preserved longer opening; rendered by `src/extended-slides.js`. |
 | [src/slides.js](src/slides.js) | Projected content, reveal steps, and SVG diagrams. |
 | [src/presenter.js](src/presenter.js) | Presenter navigation, cloned previews, notes, and manual timer. |

@@ -1,0 +1,56 @@
+# Presentation versions
+
+All versions address programmers without prior proof experience. Their names
+identify different presentations, not successive replacements.
+
+| Name | URL query | Script | PDF |
+|---|---|---|---|
+| **Walkthrough** | `?version=walkthrough` (also the default) | `slide-outline.md` | `walkthrough.pdf` |
+| **IPA** | `?version=ipa` | `ipa-outline.md` | `ipa.pdf` |
+| **Early draft** | `?version=early-draft` (also `?extended=1`) | `extended-outline.md` | `early-draft.pdf` |
+
+Walkthrough retains the existing 19-slide narrative and 14:30 pacing estimate.
+IPA shares the code and diagrams, introduces the question and route explicitly,
+and ends with a critical reflection on the evidence, remaining obligations,
+costs, and next step. Its 20 slides target 14:40, with 20 seconds spare.
+Early draft preserves the older ascending-sort example and mixed pseudocode.
+
+Timing is a planning estimate. Neither a PDF export nor a browser test establishes
+that a presenter will meet the 10–15-minute limit.
+
+## How IPA applies the criteria
+
+Source: `/home/vlad/ipa-präsentation-kriterien.md`.
+Product demonstrations and the presenter's delivery are excluded as requested.
+
+| Criterion | Action in IPA |
+|---|---|
+| F&P01.1: introduction, main part, critical reflection | Page 1 states the question and route; pages 2–19 develop the argument; page 20 critically assesses it. |
+| F&P01.2: relevant priorities | The introduction identifies proof reuse as the focus. The ending distinguishes checked composition from still-required primitive proofs. |
+| F&P01.3: logical sequence | Code review → contract → proof → square → composition → executable result → reflection. |
+| F&P01.4: 10–15 minutes | Speaker notes budget 14:40. Actual compliance requires rehearsal and delivery. |
+| F&P02.2: relevant media | Code previews, highlighted Lean, and diagrams support the argument. No extra animation or decorative media is added. |
+| F&P02.3: visual presentation | Shared restrained typography, space around code, and laws below diagrams are retained; the new pages receive layout and PDF inspection. |
+| F&P03.1: clarity | The opening states what the audience will learn. Reflection separates established results from assumptions. |
+| F&P03.2: coordination of language and media | The IPA script follows the projected code and diagrams and explains the critical-reflection table. |
+
+F&P02.1 concerns equipment and operational preparedness during delivery; it is
+not claimed as satisfied by this adaptation. The existing local assets, presenter
+controls, and PDF export remain available. F&P03.3 concerns confidence and body
+language and is excluded. F&P04 is the product-demonstration section and is
+excluded in full.
+
+## Editing and verification
+
+The two current scripts are separate. Code excerpts in both are checked against
+`examples/Slides.lean` and the isolated reference exercise by `pnpm check:lean`.
+Shared diagrams and code styling live in `src/slides.js`; its IPA-specific opening
+and closing leave Walkthrough's content unchanged. Early draft uses its original
+renderer.
+
+`pnpm export:pdf` produces all three named PDFs. The Early draft PDF shows all
+fragments on each slide. The old `slides.pdf` and `slides-complete.pdf` paths
+remain copies of Walkthrough for existing links.
+
+Run `pnpm test` for version selection, presenter navigation, and layout checks.
+Inspect the affected version's exported PDF after content or layout changes.

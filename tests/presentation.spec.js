@@ -22,7 +22,7 @@ test('the main deck advances without animation and keeps speech off the projecto
   expect(errors).toEqual([]);
 });
 
-for (const [route, frameCount] of [['/', 19], ['/?extended=1', 21]]) {
+for (const [route, frameCount] of [['/', 19], ['/?version=ipa', 20], ['/?version=early-draft', 21], ['/?extended=1', 21]]) {
 test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) => {
   const external = [];
   page.on('request', (request) => {
@@ -172,4 +172,23 @@ test('both presenter previews fit beside the notes without horizontal overflow',
     return within(document.querySelector('#current-slide')) && within(document.querySelector('#upcoming-slide')) && document.body.scrollWidth <= innerWidth;
   });
   expect(fits).toBe(true);
+});
+
+test('named versions preserve Walkthrough and give IPA its own ending and notes', async ({ page }) => {
+  await page.goto('/?version=walkthrough');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  await expect(page).toHaveTitle('Correctness that composes · Walkthrough');
+  await expect(page.locator('#reflection')).toHaveCount(0);
+  await page.goto('/?version=ipa');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  await expect(page).toHaveTitle('Correctness that composes · IPA');
+  await expect(page.locator('#introduction .content')).toContainText('which obligations remain');
+  const opened = page.waitForEvent('popup');
+  await page.keyboard.press('s');
+  const presenter = await opened;
+  await page.evaluate(() => window.Reveal.slide(19));
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'reflection');
+  await expect(presenter.locator('.notes-content')).toContainText('The sorting proof and the existence');
+  await expect(presenter.getByRole('button', {name:'Next', exact:true})).toBeDisabled();
+  await presenter.close();
 });

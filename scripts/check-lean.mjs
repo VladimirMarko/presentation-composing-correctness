@@ -6,14 +6,16 @@ import { parseOutline } from '../src/outline.js';
 
 const files = ['Slides.lean', 'ReferenceExercise.lean'];
 const sources = files.map(file => readFileSync(`examples/${file}`, 'utf8'));
-const frames = parseOutline(readFileSync('slide-outline.md', 'utf8'));
-for (const [number, frame] of frames) {
-  frame.codes.forEach((code, index) => {
-    if (frame.languages[index] !== 'lean') return;
-    const marker = `${number}-${index}`;
-    const expected = `-- BEGIN ${marker}\n${code}\n-- END ${marker}`;
-    if (!sources.some(source => source.includes(expected))) throw new Error(`Slide ${marker} differs from the Lean source`);
-  });
+for (const [outline, count] of [['slide-outline.md', 19], ['ipa-outline.md', 20]]) {
+  const frames = parseOutline(readFileSync(outline, 'utf8'), count);
+  for (const [number, frame] of frames) {
+    frame.codes.forEach((code, index) => {
+      if (frame.languages[index] !== 'lean') return;
+      const marker = `${number}-${index}`;
+      const expected = `-- BEGIN ${marker}\n${code}\n-- END ${marker}`;
+      if (!sources.some(source => source.includes(expected))) throw new Error(`${outline}: slide ${marker} differs from the Lean source`);
+    });
+  }
 }
 const directory = mkdtempSync(join(tmpdir(), 'presentation-lean-'));
 const lean = process.env.LEAN ?? 'lean';

@@ -1,3 +1,4 @@
+import { copyFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { resolve } from 'node:path';
@@ -8,8 +9,9 @@ let browser;
 try {
   browser = await chromium.launch(browserOptions());
   for (const [name, query] of [
-    ['slides.pdf', '?print-pdf'],
-    ['slides-complete.pdf', '?print-pdf&handout=1'],
+    ['walkthrough.pdf', '?version=walkthrough&print-pdf'],
+    ['ipa.pdf', '?version=ipa&print-pdf'],
+    ['early-draft.pdf', '?version=early-draft&print-pdf&handout=1'],
   ]) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const errors = [];
@@ -23,6 +25,9 @@ try {
     console.log(path);
     await page.close();
   }
+  // Preserve existing download paths for the static default deck.
+  await copyFile(resolve('dist/walkthrough.pdf'), resolve('dist/slides.pdf'));
+  await copyFile(resolve('dist/walkthrough.pdf'), resolve('dist/slides-complete.pdf'));
 } finally {
   await browser?.close();
   await new Promise((resolve, reject) => server.httpServer.close((error) => error ? reject(error) : resolve()));

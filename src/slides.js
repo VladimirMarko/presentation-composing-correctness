@@ -2,7 +2,7 @@ import { escapeHtml as esc } from './outline.js';
 import { typeset } from './math.js';
 import { highlightLean } from './highlight.js';
 
-export function renderSlides(frames) {
+export function renderSlides(frames, { ipa = false } = {}) {
   const block = (n, i = 0, css = '', label = 'Lean') => {
     const value = frames.get(n)?.codes[i];
     if (!value) throw new Error(`Missing block ${i} in frame ${n}`);
@@ -32,7 +32,7 @@ export function renderSlides(frames) {
   };
   const slide = (n, id, body) => `<section class="short-deck" id="${id}" data-outline-frame="${n}"><div class="slide-inner"><h2>${esc(frames.get(n).title)}</h2><div class="content">${body}</div><aside class="notes">${frames.get(n).notes}</aside></div></section>`;
   return [
-    slide(1,'introduction','<p class="lead">How can we build software whose correctness we can check?</p>'),
+    slide(1,'introduction',ipa ? '<p class="lead">How can we compose programs and retain their correctness proofs?</p><p class="caption">We will start with a code review, specify the required behavior, and compose two checked squares.</p><p class="caption">We will then assess what the example establishes and which obligations remain.</p>' : '<p class="lead">How can we build software whose correctness we can check?</p>'),
     slide(2,'review',block(3,0,'concealed preview-custom')+caption('What would make this function correct?')),
     slide(3,'implementation',block(3)+caption('To prove customSort correct, we need both branches to satisfy the same contract.')),
     slide(4,'type',block(4,0,'compact')),
@@ -51,5 +51,6 @@ export function renderSlides(frames) {
     slide(17,'verified-sort',diagram('result')+block(17,0,'compact')+caption('The result has the same interface as its components.')),
     slide(18,'executable',block(18,0,'compact','Lean · executable implementation')+'<div class="execution-examples"><p>Integer records, <code>key := id</code>:</p><p><code>[3, 1, 4, 2]</code> → <code>some 4</code></p><p><code>[]</code> → <code>none</code></p></div>'+caption('Equal to greatest’s implementation by unfolding definitions.<br>No new correctness argument.')),
     slide(19,'conclusion','<ol class="talk-list"><li>State the contract precisely.</li><li>Package code with a checked proof.</li><li>Compose small squares into larger correct programs.</li></ol>'+caption('Reuse proofs through their types, without reopening their bodies.')+'<p class="conclusion-scope">The guarantee is relative to the specification and supplied assumptions.</p>'),
+    ...(ipa ? [slide(20,'reflection','<table class="reflection-table"><thead><tr><th>What is checked here</th><th>What remains to establish</th></tr></thead><tbody><tr><td>The composition operation and head square.</td><td>The sorting proof and specification existence.</td></tr><tr><td>The executable projection agrees with the square.</td><td>Whether the contract captures the intended requirements.</td></tr></tbody></table><p class="caption">Primitive proofs take work; composition makes those proofs reusable.</p><p class="caption">Next: supply the sorting proof and reuse the interface in another example.</p>')] : []),
   ].join('\n');
 }
