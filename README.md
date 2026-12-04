@@ -8,15 +8,15 @@ specification, and a checked square. Sequential composition combines the sorting
 `maybeHead` to return the first record with greatest key, or `none` for empty input. Planned duration: 14:30 plus 30 seconds for a question or pacing variation; rehearse
 to confirm the pacing. Slides use plain styling and no animated transitions.
 
-## Versions
+## Presentations
 
 - **Walkthrough**: the current narrative.
 - **IPA**: a separate adaptation with an explicit introduction and critical reflection.
 - **Early draft**: the archived opening and older examples.
 
-Open [Walkthrough](http://127.0.0.1:5173/?version=walkthrough),
-[IPA](http://127.0.0.1:5173/?version=ipa), or
-[Early draft](http://127.0.0.1:5173/?version=early-draft) after starting the server.
+Open [Walkthrough](http://127.0.0.1:5173/walkthrough/),
+[IPA](http://127.0.0.1:5173/ipa/), or
+[Early draft](http://127.0.0.1:5173/early-draft/) after starting the server.
 See [versions.md](versions.md) for the criteria mapping, timing, and file roles.
 
 ## Run the presentation
@@ -37,7 +37,7 @@ when initialized. direnv also watches the package manifest and lock file so
 dependency changes refresh the environment. If you do not use direnv, run
 `nix develop` first and then `pnpm dev`. See [development details](DEVELOPMENT.md).
 
-The preserved longer opening is at **http://127.0.0.1:5173/?extended=1**.
+The preserved longer opening is at **http://127.0.0.1:5173/early-draft/**.
 It retains the earlier ascending-sort example and mixed pseudocode. The current
 main talk uses highlighted Lean and descending stable sorting.
 
@@ -45,8 +45,8 @@ main talk uses highlighted Lean and descending stable sorting.
 
 The hosted [presentation chooser](https://vladimirmarko.github.io/presentation-composing-correctness/)
 opens in a browser on any computer. Direct links:
-[Walkthrough](https://vladimirmarko.github.io/presentation-composing-correctness/?version=walkthrough)
-and [IPA](https://vladimirmarko.github.io/presentation-composing-correctness/?version=ipa).
+[Walkthrough](https://vladimirmarko.github.io/presentation-composing-correctness/walkthrough/)
+and [IPA](https://vladimirmarko.github.io/presentation-composing-correctness/ipa/).
 Allow popups to use the presenter window on that computer.
 
 Pushes to `master` rebuild and publish `dist/` through
@@ -69,9 +69,19 @@ public on GitHub Free; making it private again can take the site offline.
 - Hide previews gives the notes more space. Close presenter, `Esc`, or `S` closes
   the presenter without closing the main presentation.
 
-After upgrading from the old speaker view, close that window once, reload the
-main deck, and press `S`. The new presenter reads the main deck directly instead
-of loading two more copies in embedded frames.
+You can also start at [the presenter](https://vladimirmarko.github.io/presentation-composing-correctness/presenter/),
+choose a presentation, and click **Open presentation**. Changing the selection
+while connected switches the existing projection window and resets the timer.
+Pressing `S` in that projection focuses its presenter. Either window can be
+refreshed and reconnect to the other; closing the projection leaves the presenter
+ready to open it again.
+
+The projection window owns the live Reveal instance and animation state. The
+presenter reads that window directly, copies its rendered slides for previews,
+and forwards controls to it. Each pair of windows is independent. Both windows
+must stay on the same origin. There is no server-side synchronization between
+computers. Old `?version=` links, `?extended=1`, and `/presenter.html` remain
+supported and resolve to the new routes.
 
 All presentation assets are served locally. No network connection is needed
 once dependencies have been installed. Serve the deck over HTTP; do not open
@@ -85,7 +95,7 @@ direnv exec . pnpm preview
 ```
 
 The build is written to `dist/`; preview it at **http://127.0.0.1:4173/**.
-To export all named versions:
+To export all presentations:
 
 ```sh
 direnv exec . pnpm export:pdf
@@ -109,6 +119,9 @@ Playwright's browser once with `pnpm exec playwright install chromium`.
 | [versions.md](versions.md) | Version names and application of the IPA criteria. |
 | [extended-outline.md](extended-outline.md) | Preserved longer opening; rendered by `src/extended-slides.js`. |
 | [src/slides.js](src/slides.js) | Projected content, reveal steps, and SVG diagrams. |
+| [src/decks.js](src/decks.js) | Presentation metadata, content selection, and PDF settings. |
+| [src/routes.js](src/routes.js) | Routes relative to the hosting root and legacy links. |
+| [src/session.js](src/session.js) | Direct connection between projection and presenter windows. |
 | [src/presenter.js](src/presenter.js) | Presenter navigation, cloned previews, notes, and manual timer. |
 | [src/style.css](src/style.css) | Typography, colors, and layout. |
 | [handout.md](handout.md) | Earlier, fuller prose draft; it has not yet been synchronized with all slide revisions. |

@@ -3,16 +3,15 @@ import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { resolve } from 'node:path';
 import { browserOptions } from './browser.mjs';
+import { decks } from '../src/decks.js';
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 4174, strictPort: true } });
 let browser;
 try {
   browser = await chromium.launch(browserOptions());
-  for (const [name, query] of [
-    ['walkthrough.pdf', '?version=walkthrough&print-pdf'],
-    ['ipa.pdf', '?version=ipa&print-pdf'],
-    ['early-draft.pdf', '?version=early-draft&print-pdf&handout=1'],
-  ]) {
+  for (const deck of decks) {
+    const name = `${deck.id}.pdf`;
+    const query = `${deck.id}/?print-pdf${deck.handout ? '&handout=1' : ''}`;
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));

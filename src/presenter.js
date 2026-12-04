@@ -2,6 +2,9 @@ import 'reveal.js/reveal.css';
 import 'katex/dist/katex.min.css';
 import './style.css';
 import './presenter.css';
+import { decks, findDeck } from './decks.js';
+import { currentRoute, canonicalize } from './routes.js';
+import { presenterSession } from './session.js';
 
 const $ = selector => document.querySelector(selector);
 let deck;
@@ -9,13 +12,32 @@ let signature = '';
 let elapsed = 0;
 let startedAt = null;
 const events = ['slidechanged', 'fragmentshown', 'fragmenthidden'];
-
-function activeDeck() {
-  try {
-    const current = window.opener && !window.opener.closed && window.opener.Reveal;
-    return current?.isReady() ? current : null;
-  } catch { return null; }
+const session = presenterSession();
+let selected = currentRoute().deck;
+let connectedId;
+let pendingId;
+let blocked = false;
+for (const presentation of decks) $('#presentation').add(new Option(presentation.title, presentation.id));
+function select(presentation) {
+  selected = presentation;
+  $('#presentation').value = presentation?.id ?? '';
+  $('#open-presentation').disabled = !presentation;
+  document.title = presentation ? `${presentation.title} · Presenter` : 'Choose a presentation · Presenter';
+  canonicalize(presentation, true);
 }
+select(selected);
+function openPresentation() {
+  if (!selected) return;
+  pendingId = selected.id;
+  blocked = !session.open(selected.id);
+  if (blocked) pendingId = null;
+  connect();
+}
+$('#open-presentation').onclick = openPresentation;
+$('#presentation').onchange = () => {
+  select(findDeck($('#presentation').value));
+  if (selected && session.current()) openPresentation();
+};
 
 function copySlide(slide, target, fragment) {
   const container = $(`${target} .slides`);
@@ -68,15 +90,32 @@ function render() {
 }
 
 function connect() {
-  const current = activeDeck();
+  const live = session.current();
+  const current = live && (!pendingId || live.deckId === pendingId) ? live.reveal : null;
   if (current !== deck) {
     if (deck) events.forEach(event => deck.off(event, render));
     deck = current;
     signature = '';
     if (deck) events.forEach(event => deck.on(event, render));
   }
+  if (current) {
+    pendingId = null;
+    blocked = false;
+    if (connectedId && connectedId !== live.deckId) $('#reset-timer').click();
+    connectedId = live.deckId;
+    if (selected?.id !== live.deckId) select(findDeck(live.deckId));
+  } else {
+    $('#current-slide .slides').replaceChildren();
+    $('#upcoming-slide .slides').replaceChildren();
+    $('.notes-content').replaceChildren();
+    $('#position').textContent = '';
+    $('#previous').disabled = $('#next').disabled = true;
+  }
+  $('#open-presentation').textContent = current ? 'Show presentation' : 'Open presentation';
   $('#status').hidden = Boolean(deck);
-  if (!deck) $('#status').textContent = 'Open this view with S from the presentation. Reconnecting when the deck is ready…';
+  if (!deck) $('#status').textContent = blocked
+    ? 'Allow popups, then click Open presentation again.'
+    : pendingId ? 'Connecting to the presentation…' : 'Choose a presentation and click Open presentation. An existing presentation reconnects when ready.';
   render();
 }
 

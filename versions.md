@@ -1,16 +1,19 @@
-# Presentation versions
+# Presentations
 
-All versions address programmers without prior proof experience. Their names
+All presentations address programmers without prior proof experience. Their names
 identify different presentations, not successive replacements.
 
-The root URL shows a version picker. Direct links below open the selected deck.
-An empty or unknown `version` also shows the picker.
+The root URL shows the presentation picker. Direct links below open the selected
+deck. Each route is relative to the hosting root, including the repository prefix
+on GitHub Pages. `/presenter/` offers selection before opening a projection;
+`/ipa/presenter/` preselects IPA. Legacy `?version=` and `?extended=1` links still
+work; an empty or unknown legacy selection shows the picker.
 
-| Name | URL query | Script | PDF |
+| Name | Route | Script | PDF |
 |---|---|---|---|
-| **Walkthrough** | `?version=walkthrough` | `slide-outline.md` | `walkthrough.pdf` |
-| **IPA** | `?version=ipa` | `ipa-outline.md` | `ipa.pdf` |
-| **Early draft** | `?version=early-draft` (also `?extended=1`) | `extended-outline.md` | `early-draft.pdf` |
+| **Walkthrough** | `/walkthrough/` | `slide-outline.md` | `walkthrough.pdf` |
+| **IPA** | `/ipa/` | `ipa-outline.md` | `ipa.pdf` |
+| **Early draft** | `/early-draft/` | `extended-outline.md` | `early-draft.pdf` |
 
 Walkthrough retains the existing 19-slide narrative and 14:30 pacing estimate.
 IPA shares the code and diagrams, introduces the question and route explicitly,
@@ -55,5 +58,10 @@ renderer.
 fragments on each slide. The old `slides.pdf` and `slides-complete.pdf` paths
 remain copies of Walkthrough for existing links.
 
-Run `pnpm test` for version selection, presenter navigation, and layout checks.
-Inspect the affected version's exported PDF after content or layout changes.
+Run `pnpm test` for presentation selection, presenter navigation, and layout checks.
+Inspect the affected presentation's exported PDF after content or layout changes.
+
+The catalog in `src/decks.js` supplies presentation identity to routing, the
+chooser, presenter selection, content loading, and PDF export. The Vite plugin
+in `scripts/presentation-routes.mjs` emits real HTML entries for static hosting,
+so a direct visit or refresh does not require server rewrite rules.

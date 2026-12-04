@@ -201,9 +201,9 @@ test('named versions preserve Walkthrough and give IPA its own ending and notes'
 });
 
 for (const route of ['/', '/?version=', '/?version=unknown']) {
-  test(`${route}: offers presentation versions without starting a deck`, async ({ page }) => {
+  test(`${route}: offers presentations without starting a deck`, async ({ page }) => {
     await page.goto(route);
-    const picker = page.getByRole('navigation', { name: 'Presentation versions' });
+    const picker = page.getByRole('navigation', { name: 'Presentations' });
     await expect(picker).toBeVisible();
     await expect(picker.getByRole('link')).toHaveCount(3);
     expect(await page.evaluate(() => window.Reveal)).toBeUndefined();
@@ -213,7 +213,7 @@ for (const route of ['/', '/?version=', '/?version=unknown']) {
       await picker.getByRole('link', { name, exact: true }).click();
       await page.waitForFunction(() => window.Reveal?.isReady());
       await expect(page).toHaveTitle(`Correctness that composes · ${name}`);
-      expect(new URL(page.url()).searchParams.get('version')).toBe(version);
+      expect(new URL(page.url()).pathname).toBe(`/${version}/`);
       await expect(page.locator('.slides > section')).toHaveCount(count);
       await page.goBack();
       await expect(picker).toBeVisible();
@@ -221,7 +221,7 @@ for (const route of ['/', '/?version=', '/?version=unknown']) {
   });
 }
 
-test('the version picker fits a narrow screen and supports keyboard selection', async ({ page }) => {
+test('the presentation picker fits a narrow screen and supports keyboard selection', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto('/');
   await expect(page.getByRole('navigation')).toBeVisible();
