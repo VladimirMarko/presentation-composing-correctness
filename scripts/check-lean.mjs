@@ -6,12 +6,15 @@ import { parseOutline } from '../src/outline.js';
 
 const files = ['Slides.lean', 'ReferenceExercise.lean'];
 const sources = files.map(file => readFileSync(`examples/${file}`, 'utf8'));
-for (const [outline, count] of [['slide-outline.md', 19], ['ipa-outline.md', 20]]) {
+for (const [outline, count] of [['slide-outline.md', 19], ['ipa-outline.md', 21]]) {
   const frames = parseOutline(readFileSync(outline, 'utf8'), count);
   for (const [number, frame] of frames) {
     frame.codes.forEach((code, index) => {
       if (frame.languages[index] !== 'lean') return;
-      const marker = `${number}-${index}`;
+      // Companion excerpt markers use Walkthrough numbering. IPA's new
+      // prose-only frame 10 shifts all later examples by one slide.
+      const sourceNumber = outline === 'ipa-outline.md' && number > 10 ? number - 1 : number;
+      const marker = `${sourceNumber}-${index}`;
       const expected = `-- BEGIN ${marker}\n${code}\n-- END ${marker}`;
       if (!sources.some(source => source.includes(expected))) throw new Error(`${outline}: slide ${marker} differs from the Lean source`);
     });

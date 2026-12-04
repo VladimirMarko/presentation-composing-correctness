@@ -4,13 +4,17 @@ import { renderBubbleSort } from './bubble-sort.js';
 import { highlightLean } from './highlight.js';
 
 export function renderSlides(frames, { ipa = false } = {}) {
+  // Shared examples retain Walkthrough numbering; IPA inserts its reference
+  // critique after frame 9, before returning to the shared development.
+  const frameNumber = n => ipa && n >= 10 ? n + 1 : n;
+  const frame = n => frames.get(frameNumber(n));
   const block = (n, i = 0, css = '', label = 'Lean') => {
-    const value = frames.get(n)?.codes[i];
+    const value = frame(n)?.codes[i];
     if (!value) throw new Error(`Missing block ${i} in frame ${n}`);
     return `<div class="code-panel ${css}"><span class="code-label">${esc(label)}</span>${highlightLean(value)}</div>`;
   };
   const caption = text => `<p class="caption">${text}</p>`;
-  const math = (n, i = 0, css = '') => `<div class="math ${css}">${typeset(frames.get(n).codes[i])}</div>`;
+  const math = (n, i = 0, css = '') => `<div class="math ${css}">${typeset(frame(n).codes[i])}</div>`;
   const node = (x, y, text) => `<text x="${x}" y="${y + 8}">${esc(text)}</text>`;
   const arrow = (id, x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${id})"/>`;
   const marker = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z"/></marker></defs>`;
@@ -31,7 +35,8 @@ export function renderSlides(frames, { ipa = false } = {}) {
     const id = 'arrow-increment';
     return `<svg class="diagram example-diagram" viewBox="0 0 540 290" role="img" aria-label="Increment a Nat then convert to Int, or convert to Int then add one">${marker(id)}${node(75,55,'Nat')}${node(465,55,'Nat')}${node(75,235,'Int')}${node(465,235,'Int')}${arrow(id,130,55,410,55)}${node(270,25,'Nat.succ')}${arrow(id,130,235,410,235)}${node(270,205,'+ 1')}${arrow(id,75,90,75,195)}${node(160,140,'ofNat')}${arrow(id,465,90,465,195)}${node(380,140,'ofNat')}</svg>`;
   };
-  const slide = (n, id, body) => `<section class="short-deck" id="${id}" data-outline-frame="${n}"><div class="slide-inner"><h2>${esc(frames.get(n).title)}</h2><div class="content">${body}</div><aside class="notes">${frames.get(n).notes}</aside></div></section>`;
+  const slideFrame = (n, id, body) => `<section class="short-deck ${id}-slide" id="${id}" data-outline-frame="${n}"><div class="slide-inner"><h2>${esc(frames.get(n).title)}</h2><div class="content">${body}</div><aside class="notes">${frames.get(n).notes}</aside></div></section>`;
+  const slide = (n, id, body) => slideFrame(frameNumber(n), id, body);
   return [
     slide(1,'introduction',ipa ? '<p class="lead">How can we compose programs and retain their correctness proofs?</p><p class="caption">We will start with a code review, specify the required behavior, and compose two checked squares.</p><p class="caption">We will then assess what the example establishes and which obligations remain.</p>' : '<p class="lead">How can we build software whose correctness we can check?</p>'),
     slide(2,'review',block(3,0,'concealed preview-custom')+caption('What would make this function correct?')),
@@ -42,6 +47,7 @@ export function renderSlides(frames, { ipa = false } = {}) {
     slide(7,'reference-preview',ipa ? renderBubbleSort() : block(8,0,'compact concealed preview-reference')),
     slide(8,'reference',block(8,0,'compact')),
     slide(9,'proof',block(9,0,'compact')+block(9,1,'compact','Lean · unfinished proof')+caption('<strong>Curry–Howard correspondence:</strong><br>Proposition = type. Proof = value of that type.<br><code>sorry</code> is a missing proof, not evidence.')),
+    ...(ipa ? [slideFrame(10,'reference-limits',caption('A proof of <code>customSort_agrees</code> would establish agreement with bubble sort.')+'<ul class="talk-list"><li>Bubble sort’s implementation is not obviously correct; we still need to justify it.</li><li>Stability is not obvious from the code: do equal-key records keep their input order?</li><li>Our functions sort from high to low. A caller expecting the usual ascending order could use them incorrectly.</li></ul>')] : []),
     slide(10,'contract','<ul class="talk-list"><li>Keep every record, with its multiplicity.</li><li>Order keys from greatest to least.</li><li>For stability, preserve the input order of equal keys.</li></ul>' + block(10,0,'tie-code','Input · key reads the second component') + block(10,1,'tie-code','Sorted, but not stable') + block(10,2,'tie-code','Sorted and stable')),
     slide(11,'specification',block(11,0,'compact')+caption('<code>theUnique</code>: select the unique result satisfying these conditions.')+caption('Describe the result. An implementation supplies the algorithm.')),
     slide(12,'square',diagram('sort')+math(12,0,'law')+math(12,1,'composition-definition')),

@@ -15,7 +15,7 @@ An empty or unknown `version` also shows the picker.
 Walkthrough retains the existing 19-slide narrative and 14:30 pacing estimate.
 IPA shares the code and diagrams, introduces the question and route explicitly,
 and ends with a critical reflection on the evidence, remaining obligations,
-costs, and next step. Its 20 slides target 14:40, with 20 seconds spare.
+costs, and next step. Its 21 slides target 14:40, with 20 seconds spare.
 Early draft preserves the older ascending-sort example and mixed pseudocode.
 
 Timing is a planning estimate. Neither a PDF export nor a browser test establishes
@@ -28,7 +28,7 @@ Product demonstrations and the presenter's delivery are excluded as requested.
 
 | Criterion | Action in IPA |
 |---|---|
-| F&P01.1: introduction, main part, critical reflection | Page 1 states the question and route; pages 2–19 develop the argument; page 20 critically assesses it. |
+| F&P01.1: introduction, main part, critical reflection | Page 1 states the question and route; pages 2–20 develop the argument; page 21 critically assesses it. |
 | F&P01.2: relevant priorities | The introduction identifies proof reuse as the focus. The ending distinguishes checked composition from still-required primitive proofs. |
 | F&P01.3: logical sequence | Code review → contract → proof → square → composition → executable result → reflection. |
 | F&P01.4: 10–15 minutes | Speaker notes budget 14:40. Actual compliance requires rehearsal and delivery. |

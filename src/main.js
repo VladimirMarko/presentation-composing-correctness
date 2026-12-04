@@ -32,7 +32,7 @@ if (!version) {
 } else {
   const extended = version === 'early-draft';
   const ipa = version === 'ipa';
-  const frames = parseOutline(extended ? extendedOutline : ipa ? ipaOutline : outline, extended ? 21 : ipa ? 20 : 19);
+  const frames = parseOutline(extended ? extendedOutline : ipa ? ipaOutline : outline, extended ? 21 : ipa ? 21 : 19);
   document.title = 'Correctness that composes · ' + ({ walkthrough: 'Walkthrough', ipa: 'IPA', 'early-draft': 'Early draft' })[version];
   document.querySelector('.slides').innerHTML = extended ? renderExtendedSlides(frames) : renderSlides(frames, { ipa });
   const deck = new Reveal({

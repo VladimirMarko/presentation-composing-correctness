@@ -22,7 +22,7 @@ test('the main deck advances without animation and keeps speech off the projecto
   expect(errors).toEqual([]);
 });
 
-for (const [route, frameCount] of [['/?version=walkthrough', 19], ['/?version=ipa', 20], ['/?version=early-draft', 21], ['/?extended=1', 21]]) {
+for (const [route, frameCount] of [['/?version=walkthrough', 19], ['/?version=ipa', 21], ['/?version=early-draft', 21], ['/?extended=1', 21]]) {
 test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) => {
   const external = [];
   page.on('request', (request) => {
@@ -183,10 +183,17 @@ test('named versions preserve Walkthrough and give IPA its own ending and notes'
   await page.waitForFunction(() => window.Reveal?.isReady());
   await expect(page).toHaveTitle('Correctness that composes · IPA');
   await expect(page.locator('#introduction .content')).toContainText('which obligations remain');
+  await page.evaluate(() => window.Reveal.slide(8));
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'proof');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'reference-limits');
+  await expect(page.locator('section.present')).toContainText('customSort_agrees');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'contract');
   const opened = page.waitForEvent('popup');
   await page.keyboard.press('s');
   const presenter = await opened;
-  await page.evaluate(() => window.Reveal.slide(19));
+  await page.evaluate(() => window.Reveal.slide(20));
   await expect(page.locator('section.present')).toHaveAttribute('id', 'reflection');
   await expect(presenter.locator('.notes-content')).toContainText('The sorting proof and the existence');
   await expect(presenter.getByRole('button', {name:'Next', exact:true})).toBeDisabled();
@@ -201,7 +208,7 @@ for (const route of ['/', '/?version=', '/?version=unknown']) {
     await expect(picker.getByRole('link')).toHaveCount(3);
     expect(await page.evaluate(() => window.Reveal)).toBeUndefined();
     for (const [name, version, count] of [
-      ['Walkthrough', 'walkthrough', 19], ['IPA', 'ipa', 20], ['Early draft', 'early-draft', 28],
+      ['Walkthrough', 'walkthrough', 19], ['IPA', 'ipa', 21], ['Early draft', 'early-draft', 28],
     ]) {
       await picker.getByRole('link', { name, exact: true }).click();
       await page.waitForFunction(() => window.Reveal?.isReady());

@@ -1,6 +1,6 @@
 # Correctness that composes: IPA version
 
-Twenty static slides. Planned delivery: 14:40 plus 20 seconds for a question or
+Twenty-one slides, including a controlled bubble-sort animation. Planned delivery: 14:40 plus 20 seconds for a question or
 pacing variation; rehearse to confirm. Pause to read and trace the code and diagrams.
 Lean blocks match checked companion excerpts. Only the labelled reference exercise
 contains a sorry; sorting correctness and specification existence remain explicit
@@ -159,7 +159,7 @@ too.
 
 ## 9. State the claim; supply its proof
 
-Target: 4:45–5:45.
+Target: 4:45–5:30.
 
 ```lean
 def AgreesWithReference (key : T → Int) : Prop :=
@@ -185,12 +185,26 @@ Sorry is a deliberately unfinished hole. Lean warns but accepts it, so this
 example is not a verified theorem. Remove the hole and supply a proof; Lean
 checks the proof. Defining the claim alone establishes nothing.
 
-Now we have two obligations: show agreement with bubble sort, and justify
-bubble sort itself. Can we describe the desired result more directly?
+## 10. Agreement still leaves questions
 
-## 10. What exactly should sorting mean?
+Target: 5:30–6:00.
 
-Target: 5:45–6:35.
+**Say**
+
+Even if we finish customSort_agrees, we have only shown that two implementations
+agree. We still need to establish that bubble sort returns the right records in
+the right order.
+
+Stability is another requirement: do equal-key records keep their input order?
+That is not obvious just from the implementation.
+
+And our functions sort from high to low. Someone expecting the usual ascending
+order could use either function incorrectly. Agreement would preserve that
+surprise too. Let us state the intended behavior directly.
+
+## 11. What exactly should sorting mean?
+
+Target: 6:00–6:35.
 
 ```lean
 [("🟥", 1), ("🟦", 2), ("🟨", 2)]
@@ -216,11 +230,10 @@ There is still a choice. The blue and yellow records both have priority two.
 Either order is sorted and preserves the records. If we also require stability,
 their input order must be preserved. That picks one of the two outputs.
 
-This is why writing the contract matters. Unstable sorting and stable sorting
-are different promises. We choose stable sorting for this example so that the
-entire output list is uniquely determined. The key remains an explicit argument.
+We choose stability so that the entire output list is uniquely determined.
+The key remains an explicit argument.
 
-## 11. One specification, written in Lean
+## 12. One specification, written in Lean
 
 Target: 6:35–7:25.
 
@@ -246,7 +259,7 @@ Noncomputable means this definition supplies no executable sorting procedure.
 It describes the answer we want. A computable implementation can satisfy this
 specification without evaluating the specification at runtime.
 
-## 12. Two representations, one correctness law
+## 13. Two representations, one correctness law
 
 Target: 7:25–8:35.
 
@@ -274,7 +287,7 @@ apply the right-hand function first. Key is explicit on both sorting arrows.
 This is the correctness claim we want. The picture records the implementations,
 representations, and comparison in one place; it does not prove the claim by itself.
 
-## 13. Package the proof behind an interface
+## 14. Package the proof behind an interface
 
 Target: 8:35–9:45.
 
@@ -312,7 +325,7 @@ implementation. This is an ordinary software interface idea applied to proofs.
 These labels describe one comparison. In a longer chain, the lower function of
 one square can be the upper function of another; they are not permanent roles.
 
-## 14. Our sorting square
+## 15. Our sorting square
 
 Target: 9:45–10:40.
 
@@ -345,7 +358,7 @@ We have packaged the obligation, not made it disappear. SortCorrect is an
 explicit input in the companion; the sorting algorithm has not been proved
 here. Once supplied, later composition uses its type without inspecting its body.
 
-## 15. Add one small operation
+## 16. Add one small operation
 
 Target: 10:40–11:20.
 
@@ -367,7 +380,7 @@ The head square and its proof are checked in the companion. The new operation
 is small enough to understand independently. We now have the pieces needed to
 sort and then select the first record.
 
-## 16. Compose squares, including their proofs
+## 17. Compose squares, including their proofs
 
 Target: 11:20–12:20.
 
@@ -390,7 +403,7 @@ the outer commuting proof from the two existing proofs. We do not ask every
 caller to reproduce that argument. Point to the matching middle vertical arrow,
 then trace the outside of the combined diagram.
 
-## 17. The result is another checked square
+## 18. The result is another checked square
 
 Target: 12:20–13:00.
 
@@ -412,7 +425,7 @@ it is a small example of reusing already specified behavior.
 The output is ready for another composition. Given checked pieces, the larger
 correctness argument is assembled along with the larger program.
 
-## 18. Run the implementation
+## 19. Run the implementation
 
 Target: 13:00–13:35.
 
@@ -435,7 +448,7 @@ This slide shows the result of extraction explicitly. It does not claim that
 Lean automatically compiles any projection from a noncomputable package.
 More general extraction machinery is a separate library question.
 
-## 19. Conclusion: compose the program and its proof
+## 20. Conclusion: compose the program and its proof
 
 Target: 13:35–13:55.
 
@@ -446,7 +459,7 @@ compose the resulting squares. Clients can reuse proofs without reopening their
 bodies. Before closing, we should distinguish what this example establishes
 from the work still required.
 
-## 20. Critical reflection
+## 21. Critical reflection
 
 Target: 13:55–14:40.
 

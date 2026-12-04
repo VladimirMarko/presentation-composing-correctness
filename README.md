@@ -79,7 +79,7 @@ direnv exec . pnpm export:pdf
 ```
 
 - `dist/walkthrough.pdf`: Walkthrough, 19 slides.
-- `dist/ipa.pdf`: IPA, 20 slides, ending with critical reflection.
+- `dist/ipa.pdf`: IPA, 21 slides, ending with critical reflection.
 - `dist/early-draft.pdf`: Early draft with all fragments visible.
 
 The existing `slides.pdf` and `slides-complete.pdf` files remain copies of Walkthrough.
