@@ -43,6 +43,19 @@ main talk uses highlighted Lean and descending stable sorting.
 
 ## Present
 
+The hosted [presentation chooser](https://vladimirmarko.github.io/presentation-composing-correctness/)
+opens in a browser on any computer. Direct links:
+[Walkthrough](https://vladimirmarko.github.io/presentation-composing-correctness/?version=walkthrough)
+and [IPA](https://vladimirmarko.github.io/presentation-composing-correctness/?version=ipa).
+Allow popups to use the presenter window on that computer.
+
+Pushes to `master` rebuild and publish `dist/` through
+[the Pages workflow](.github/workflows/pages.yml), using the pinned Nix environment.
+The workflow can also be run manually from GitHub Actions. Repository Settings →
+Pages must use **GitHub Actions** as its source. Only the built presentation is
+published, including its speaker notes. Hosting requires the repository to remain
+public on GitHub Free; making it private again can take the site offline.
+
 - `Space` or `Right`: advance (or reveal the next step in the extended version).
 - `Left`: go back.
 - `Esc`: slide overview.
