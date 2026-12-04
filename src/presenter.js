@@ -36,7 +36,7 @@ function openPresentation() {
 $('#open-presentation').onclick = openPresentation;
 $('#presentation').onchange = () => {
   select(findDeck($('#presentation').value));
-  if (selected && session.current()) openPresentation();
+  if (selected && session.hasProjection()) openPresentation();
 };
 
 function copySlide(slide, target, fragment) {

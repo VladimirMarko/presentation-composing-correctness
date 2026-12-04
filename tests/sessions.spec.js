@@ -145,3 +145,68 @@ test('S opens a distinct presenter for each projection and reuses its own window
   await page.keyboard.press('s');
   expect(context.pages()).toHaveLength(4);
 });
+
+async function delayModule(page, pattern) {
+  let reached;
+  let resume;
+  const blocked = new Promise(resolve => { reached = resolve; });
+  const released = new Promise(resolve => { resume = resolve; });
+  await page.route(pattern, async route => {
+    reached();
+    await released;
+    await route.continue();
+  }, { times: 1 });
+  return { blocked, resume };
+}
+
+async function openPresenter(projection) {
+  await projection.goto('/walkthrough/');
+  await projection.waitForFunction(() => window.presentationConnection?.role === 'projection');
+  const opened = projection.waitForEvent('popup');
+  await projection.keyboard.press('s');
+  const presenter = await opened;
+  await expect(presenter.locator('#status')).toBeHidden();
+  return presenter;
+}
+
+test('presenter reload during projection loading recovers its original pair', async ({ page }) => {
+  const presenter = await openPresenter(page);
+  const delayed = await delayModule(page, '**/src/main.js*');
+  const reloaded = page.reload();
+  try {
+    await delayed.blocked;
+    await presenter.reload();
+    await presenter.waitForFunction(() => window.presentationConnection?.role === 'presenter');
+  } finally { delayed.resume(); }
+  await reloaded;
+  await expect(presenter.locator('#status')).toBeHidden();
+  await presenter.locator('#next').click();
+  await expect(page.locator('section.present')).toHaveAttribute('id', 'review');
+});
+
+test('S while presenter loads keeps the same presenter window', async ({ page, context }) => {
+  const presenter = await openPresenter(page);
+  const delayed = await delayModule(presenter, '**/src/presenter.js*');
+  const reloaded = presenter.reload();
+  try {
+    await delayed.blocked;
+    await page.keyboard.press('s');
+  } finally { delayed.resume(); }
+  await reloaded;
+  await expect(presenter.locator('#status')).toBeHidden();
+  expect(context.pages()).toHaveLength(2);
+});
+
+test('latest presentation selection wins while the projection loads', async ({ page }) => {
+  const presenter = await openPresenter(page);
+  const delayed = await delayModule(page, '**/src/main.js*');
+  try {
+    await presenter.getByLabel('Presentation', { exact: true }).selectOption('ipa');
+    await delayed.blocked;
+    await presenter.getByLabel('Presentation', { exact: true }).selectOption('early-draft');
+  } finally { delayed.resume(); }
+  await expect(presenter.locator('#position')).toHaveText('1 / 28');
+  await expect(presenter.getByLabel('Presentation', { exact: true })).toHaveValue('early-draft');
+  await expect(page).toHaveURL(/\/early-draft\//);
+  await expect(presenter.locator('#status')).toBeHidden();
+});

@@ -15,7 +15,8 @@ export function projectionSession(deckId, reveal) {
     role: 'projection', deckId, reveal,
     attachPresenter(target) { presenter = target; },
     openPresenter() {
-      if (connection(presenter, 'presenter')) { presenter.focus(); return; }
+      // Keep the pair while the presenter's document is being reloaded.
+      if (presenter && !presenter.closed) { presenter.focus(); return; }
       presenter = window.open(deckUrl(deckId, true), '_blank', 'popup,width=1200,height=850');
     },
   };
@@ -39,7 +40,10 @@ export function presenterSession() {
     attachProjection(target) {
       if (!projection || projection.closed || projection === target) projection = target;
     },
+    hasProjection() { return Boolean(projection && !projection.closed); },
     current() {
+      // The opener may still be loading when this presenter initializes.
+      if (!projection && connection(window.opener, 'projection')) projection = window.opener;
       const live = connection(projection, 'projection');
       if (!live?.reveal.isReady()) return null;
       live.attachPresenter(window);
