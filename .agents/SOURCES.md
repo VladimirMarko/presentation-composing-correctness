@@ -1,7 +1,9 @@
 # Skill provenance
 
-Copied from `/home/vlad/.config/nix-config/.agents/skills` at commit
-`a474313c8de1e70cd09759058549ec31482d9b4c`:
+Copied from `.agents/skills` in the maintainer's private `nix-config` repository
+at commit `a474313c8de1e70cd09759058549ec31482d9b4c`. The source revision is
+recorded for maintainer reference; all files needed to use these skills are
+included in this repository:
 
 - `no-ai-slop` and `writing-for-agents` for prose and agent instructions.
 - `implement` and `code-review`, including their shared review/collaboration files.
