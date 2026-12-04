@@ -76,6 +76,40 @@ the Nix shell when updating `flake.lock`. To change dependencies, use pnpm's
 add/update commands and commit the resulting manifest and lock file together;
 the shell hook installs the locked versions without updating the lock file.
 
+## Presentation conventions
+
+Keep each presentation's script, projected content, and speaker notes consistent.
+[versions.md](versions.md) identifies the scripts and renderers for each deck.
+Code blocks and notes come from the outlines; projected prose and reveal order
+also live in the renderers. `handout.md` is an earlier draft, not a substitute
+for the current slide requirements.
+
+Keep laws below diagrams and diagram positions stable through incremental
+reveals. Preserve the distinction between illustrative Lean with `sorry` and
+a checked proof. Changes to checked examples must keep the projected excerpts
+aligned with their Lean source and retain the isolated missing-proof exercise.
+
+## TDD scope
+
+Classify changes by their effect, not their file extension. Content-only work
+changes prose, speaker notes, static slide content, or documentation, including
+agent guidance and skills. Editing projected wording in a JavaScript file can
+be content-only. Executable code in a skill or documentation tool is non-content.
+
+Non-content work includes application behavior, rendering and layout logic,
+styles, reveal mechanics, tooling, dependencies, configuration, and executable
+Lean definitions or proofs. Use the [TDD skill](.agents/skills/tdd/SKILL.md):
+establish a meaningful failing check at the relevant public boundary before
+implementing each behavior change, then make it pass and refactor. For a pure
+refactor, establish passing behavior coverage first and keep it passing.
+Repair a missing test seam or environment as part of the task. A build alone
+does not replace a behavior check.
+
+Mixed tasks apply TDD to their non-content changes and the content checks to
+their content changes. Content-only work still requires the checks below and
+independent Standards and Spec review; it does not require artificial tests
+that assert the wording of documentation.
+
 ## Verification by change
 
 - Prose-only changes: inspect the affected text and links.
