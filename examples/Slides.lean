@@ -149,7 +149,7 @@ def incrementSquare : Square naturals naturals where
   commutes := by intro n; simp [naturals]
 
 -- BEGIN 14-0
-abbrev listRep (T : Type) : Rep where
+def listRep (T : Type) : Rep where
   Runtime := Array T
   Meaning := List T
   decode := Array.toList

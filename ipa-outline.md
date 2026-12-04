@@ -337,7 +337,7 @@ one square can be the upper function of another; they are not permanent roles.
 Target: 9:45–10:40.
 
 ```lean
-abbrev listRep (T : Type) : Rep where
+def listRep (T : Type) : Rep where
   Runtime := Array T
   Meaning := List T
   decode := Array.toList
