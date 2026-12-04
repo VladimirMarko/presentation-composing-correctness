@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 // Use a fresh WebDriver profile, never the presenter's normal browser profile.
 const endpoint = process.env.WEBDRIVER_URL ?? 'http://127.0.0.1:4444';
-const url = process.env.DECK_URL ?? 'http://127.0.0.1:5173/';
+const url = process.env.DECK_URL ?? 'http://127.0.0.1:5173/?version=walkthrough';
 if (!process.env.FIREFOX_BINARY) throw new Error('Set FIREFOX_BINARY to the real Firefox/LibreWolf executable (not a shell wrapper)');
 async function request(path, method = 'GET', body) {
   const response = await fetch(endpoint + path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });

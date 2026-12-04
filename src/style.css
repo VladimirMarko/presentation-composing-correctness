@@ -127,3 +127,16 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .reflection-table { width: 100%; border-collapse: collapse; font-size: 26px; }
 .reveal .reflection-table th, .reveal .reflection-table td { width: 50%; text-align: left; vertical-align: top; padding: 18px 30px 18px 0; border-bottom: 1px solid var(--line); }
 .reflection-table th { font-weight: 500; }
+
+.version-picker {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(32px, 8vh, 80px) 24px;
+  font: 18px/1.5 'Inter', 'Segoe UI', sans-serif;
+}
+.version-picker h1 { font-size: clamp(28px, 5vw, 36px); line-height: 1.2; font-weight: 500; }
+.version-picker ul { list-style: none; padding: 0; margin: 32px 0 0; }
+.version-picker li { border-top: 1px solid var(--line); padding: 20px 0; }
+.version-picker a { color: var(--ink); font-size: 22px; text-underline-offset: 4px; }
+.version-picker a:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+.version-picker p { margin: 8px 0 0; color: var(--muted); }

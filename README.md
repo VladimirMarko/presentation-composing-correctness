@@ -3,14 +3,14 @@
 A fifteen-minute reveal.js presentation for programmers new to formal verification.
 The introduction covers code review, type signatures, and the limits of tests.
 Separate slides give the specification, representation, and composition room to read.
-The default nineteen-slide talk follows a sorting function through a reference, a
+The nineteen-slide Walkthrough follows a sorting function through a reference, a
 specification, and a checked square. Sequential composition combines the sorting square with
 `maybeHead` to return the first record with greatest key, or `none` for empty input. Planned duration: 14:30 plus 30 seconds for a question or pacing variation; rehearse
 to confirm the pacing. Slides use plain styling and no animated transitions.
 
 ## Versions
 
-- **Walkthrough**: the current narrative, preserved as the default.
+- **Walkthrough**: the current narrative.
 - **IPA**: a separate adaptation with an explicit introduction and critical reflection.
 - **Early draft**: the archived opening and older examples.
 
@@ -28,7 +28,7 @@ direnv allow
 direnv exec . pnpm dev
 ```
 
-Open **http://127.0.0.1:5173/** in your browser. Keep the terminal running;
+Open **http://127.0.0.1:5173/** and choose a presentation. Keep the terminal running;
 press `Ctrl+C` there to stop the server. With direnv's shell hook active, the
 last command can be shortened to `pnpm dev`.
 

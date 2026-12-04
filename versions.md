@@ -3,9 +3,12 @@
 All versions address programmers without prior proof experience. Their names
 identify different presentations, not successive replacements.
 
+The root URL shows a version picker. Direct links below open the selected deck.
+An empty or unknown `version` also shows the picker.
+
 | Name | URL query | Script | PDF |
 |---|---|---|---|
-| **Walkthrough** | `?version=walkthrough` (also the default) | `slide-outline.md` | `walkthrough.pdf` |
+| **Walkthrough** | `?version=walkthrough` | `slide-outline.md` | `walkthrough.pdf` |
 | **IPA** | `?version=ipa` | `ipa-outline.md` | `ipa.pdf` |
 | **Early draft** | `?version=early-draft` (also `?extended=1`) | `extended-outline.md` | `early-draft.pdf` |
 

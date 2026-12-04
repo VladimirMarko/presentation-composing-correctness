@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('the main deck advances without animation and keeps speech off the projector', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?version=walkthrough');
   await page.waitForFunction(() => window.Reveal?.isReady());
   await expect(page.locator('section.present')).toHaveAttribute('id', 'introduction');
   await expect(page.locator('#introduction aside.notes')).not.toBeVisible();
@@ -22,7 +22,7 @@ test('the main deck advances without animation and keeps speech off the projecto
   expect(errors).toEqual([]);
 });
 
-for (const [route, frameCount] of [['/', 19], ['/?version=ipa', 20], ['/?version=early-draft', 21], ['/?extended=1', 21]]) {
+for (const [route, frameCount] of [['/?version=walkthrough', 19], ['/?version=ipa', 20], ['/?version=early-draft', 21], ['/?extended=1', 21]]) {
 test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) => {
   const external = [];
   page.on('request', (request) => {
@@ -68,7 +68,7 @@ test(`${route}: all frames fit and keep laws below diagrams`, async ({ page }) =
 }
 
 test('presenter view opens with the script notes', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?version=walkthrough');
   await page.waitForFunction(() => window.Reveal?.isReady());
   const popupPromise = page.waitForEvent('popup');
   await page.keyboard.press('s');
@@ -78,7 +78,7 @@ test('presenter view opens with the script notes', async ({ page }) => {
 });
 
 test('presenter notes follow navigation in the main window', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?version=walkthrough');
   await page.waitForFunction(() => window.Reveal?.isReady());
   const opened = page.waitForEvent('popup');
   await page.keyboard.press('s');
@@ -89,7 +89,7 @@ test('presenter notes follow navigation in the main window', async ({ page }) =>
 });
 
 test('presenter slide navigation updates the main window and notes', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?version=walkthrough');
   await page.waitForFunction(() => window.Reveal?.isReady());
   const opened = page.waitForEvent('popup');
   await page.keyboard.press('s');
@@ -102,7 +102,7 @@ test('presenter slide navigation updates the main window and notes', async ({ pa
 });
 
 test('an open presenter reconnects after the deck reloads', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?version=walkthrough');
   await page.waitForFunction(() => window.Reveal?.isReady());
   const opened = page.waitForEvent('popup');
   await page.keyboard.press('s');
@@ -115,7 +115,7 @@ test('an open presenter reconnects after the deck reloads', async ({ page }) => 
 });
 
 test('presenter timer waits for Start and has an explicit close control', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?version=walkthrough');
   await page.waitForFunction(() => window.Reveal?.isReady());
   const opened = page.waitForEvent('popup');
   await page.keyboard.press('s');
@@ -160,7 +160,7 @@ test('presenter timer waits for Start and has an explicit close control', async 
 });
 
 test('both presenter previews fit beside the notes without horizontal overflow', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?version=walkthrough');
   await page.waitForFunction(() => window.Reveal?.isReady());
   const opened = page.waitForEvent('popup');
   await page.keyboard.press('s');
@@ -191,4 +191,37 @@ test('named versions preserve Walkthrough and give IPA its own ending and notes'
   await expect(presenter.locator('.notes-content')).toContainText('The sorting proof and the existence');
   await expect(presenter.getByRole('button', {name:'Next', exact:true})).toBeDisabled();
   await presenter.close();
+});
+
+for (const route of ['/', '/?version=', '/?version=unknown']) {
+  test(`${route}: offers presentation versions without starting a deck`, async ({ page }) => {
+    await page.goto(route);
+    const picker = page.getByRole('navigation', { name: 'Presentation versions' });
+    await expect(picker).toBeVisible();
+    await expect(picker.getByRole('link')).toHaveCount(3);
+    expect(await page.evaluate(() => window.Reveal)).toBeUndefined();
+    for (const [name, version, count] of [
+      ['Walkthrough', 'walkthrough', 19], ['IPA', 'ipa', 20], ['Early draft', 'early-draft', 28],
+    ]) {
+      await picker.getByRole('link', { name, exact: true }).click();
+      await page.waitForFunction(() => window.Reveal?.isReady());
+      await expect(page).toHaveTitle(`Correctness that composes · ${name}`);
+      expect(new URL(page.url()).searchParams.get('version')).toBe(version);
+      await expect(page.locator('.slides > section')).toHaveCount(count);
+      await page.goBack();
+      await expect(picker).toBeVisible();
+    }
+  });
+}
+
+test('the version picker fits a narrow screen and supports keyboard selection', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await expect(page.getByRole('navigation')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Walkthrough', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.Reveal?.isReady());
+  await expect(page).toHaveTitle('Correctness that composes · Walkthrough');
 });
