@@ -195,7 +195,7 @@ test('named versions preserve Walkthrough and give IPA its own ending and notes'
   const presenter = await opened;
   await page.evaluate(() => window.Reveal.slide(20));
   await expect(page.locator('section.present')).toHaveAttribute('id', 'reflection');
-  await expect(presenter.locator('.notes-content')).toContainText('The sorting proof and the existence');
+  await expect(presenter.locator('.notes-content')).toContainText('We still need to write many proofs');
   await expect(presenter.getByRole('button', {name:'Next', exact:true})).toBeDisabled();
   await presenter.close();
 });

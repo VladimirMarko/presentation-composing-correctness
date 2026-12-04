@@ -14,8 +14,8 @@ An empty or unknown `version` also shows the picker.
 
 Walkthrough retains the existing 19-slide narrative and 14:30 pacing estimate.
 IPA shares the code and diagrams, introduces the question and route explicitly,
-and ends with a critical reflection on the evidence, remaining obligations,
-costs, and next step. Its 21 slides target 14:40, with 20 seconds spare.
+and ends with a critical reflection on proof effort, adoption costs,
+Lean's extraction difficulties, and the limits of specifications. Its 21 slides target 14:40, with 20 seconds spare.
 Early draft preserves the older ascending-sort example and mixed pseudocode.
 
 Timing is a planning estimate. Neither a PDF export nor a browser test establishes
@@ -29,13 +29,13 @@ Product demonstrations and the presenter's delivery are excluded as requested.
 | Criterion | Action in IPA |
 |---|---|
 | F&P01.1: introduction, main part, critical reflection | Page 1 states the question and route; pages 2–20 develop the argument; page 21 critically assesses it. |
-| F&P01.2: relevant priorities | The introduction identifies proof reuse as the focus. The ending distinguishes checked composition from still-required primitive proofs. |
+| F&P01.2: relevant priorities | The introduction identifies proof reuse as the focus. The ending weighs proof reuse against proof effort, adoption costs, and extraction difficulties. |
 | F&P01.3: logical sequence | Code review → contract → proof → square → composition → executable result → reflection. |
 | F&P01.4: 10–15 minutes | Speaker notes budget 14:40. Actual compliance requires rehearsal and delivery. |
 | F&P02.2: relevant media | Code previews, highlighted Lean, and diagrams support the argument. No extra animation or decorative media is added. |
 | F&P02.3: visual presentation | Shared restrained typography, space around code, and laws below diagrams are retained; the new pages receive layout and PDF inspection. |
-| F&P03.1: clarity | The opening states what the audience will learn. Reflection separates established results from assumptions. |
-| F&P03.2: coordination of language and media | The IPA script follows the projected code and diagrams and explains the critical-reflection table. |
+| F&P03.1: clarity | The opening states what the audience will learn. Reflection distinguishes checked agreement from whether a specification captures the intended requirements. |
+| F&P03.2: coordination of language and media | The IPA script follows the projected code and diagrams and discusses the benefits and costs of adopting the approach. |
 
 F&P02.1 concerns equipment and operational preparedness during delivery; it is
 not claimed as satisfied by this adaptation. The existing local assets, presenter

@@ -463,8 +463,7 @@ Target: 13:35–13:55.
 
 The approach is to state the contract, package code with a checked proof, and
 compose the resulting squares. Clients can reuse proofs without reopening their
-bodies. Before closing, we should distinguish what this example establishes
-from the work still required.
+bodies. We should also ask what adopting this approach costs.
 
 ## 21. Critical reflection
 
@@ -472,15 +471,17 @@ Target: 13:55–14:40.
 
 **Say**
 
-The composition operation and head square are checked. The executable projection
-also agrees with the square.
+Composition lets us reuse checked proofs, and the executable projection agrees
+with the square. Those benefits come with costs.
 
-The sorting proof and the existence of a unique specification result are still
-inputs. A proof of the wrong contract would certify the wrong behavior. We must
-review the contract and supply those proofs before claiming a verified sorting
-implementation.
+We still need to write many proofs. Adopting the approach also means rebuilding
+or adapting existing code and libraries around squares; it is not a feature we
+can simply switch on.
 
-The cost is designing interfaces and proving primitives; the benefit is reusing
-those proofs. The next step is to complete the sorting proof and try another
-composition. This example establishes no performance or whole-system security
-guarantee.
+Lean adds another difficulty. A square can contain a noncomputable specification
+alongside executable code, but extracting that code comfortably requires more
+machinery. We want the verified structure without making ordinary execution
+awkward.
+
+Finally, a checked proof does not establish that we chose the right specification.
+We still need to review whether it captures the intended requirements.
